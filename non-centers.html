@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>소치ST 비센터 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f8;--surface:#fff;--ink:#23242a;--muted:#63646e;--line:#e5e5ea;--line-strong:#c9c9d2;--chip:#efeff2;--chip-bg:#fff;--chip-bg-hover:#f0f0f3;--chip-ink:#3f4048;--chip-on-bg:#d9d9e0;--chip-on-ink:#23242a;--shadow:0 1px 2px rgba(35,36,42,.05);--card-shadow:0 1px 3px rgba(35,36,42,.06),0 8px 20px rgba(35,36,42,.05);--card-shadow-hover:0 2px 4px rgba(35,36,42,.08),0 10px 24px rgba(35,36,42,.07);--accent:#2760d8;--on-accent:#fff;--accent-soft:#e4eaf6;--accent-ink:#183d8b;--assign:#2760d8;--on-assign:#fff;--assign-soft:#e4eaf6;--assign-ink:#2760d8;--visit:#208646;--on-visit:#fff;--visit-soft:#e6f4eb;--visit-ink:#1b7e3f;--amber:#cca01f;--on-amber:#2a2208;--amber-soft:#f4f0e1;--amber-ink:#7d6317;--ban:#c72424;--on-ban:#fff;--ban-soft:#f6e4e4;--ban-ink:#8b1818;--upd:#2760d8;--on-upd:#fff;--upd-soft:#e4eaf6;--upd-ink:#183d8b;--exc:#26272b;--on-exc:#fff;--non:#7345c4;--gray-badge:#e9e9ec;--gray-badge-ink:#6e6e73}
+/* Dark mode: the main blue (--accent/--assign/--upd) is exactly the
+   light-mode value, so the tab underline and call buttons match. The
+   badge pairs do not copy light mode: a light --accent-soft ground would
+   sit beside each center name as a glowing near-white pill, so the soft
+   ground is a dark blue tint with light blue ink, the same arrangement
+   the visit/ban/amber badges already use here.
+   Card shadows are transparent here: a black box-shadow on the near-black
+   background adds nothing, and its silhouette follows the circular
+   border-radius rather than the continuous-corner clip. The card edge
+   layer also matches the fill (below) instead of the light --line rim,
+   which read as a pale white outline at the corners; the surface fill
+   against the near-black background carries the separation. */
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--surface:#1e1e1e;--ink:#f2f2f2;--muted:#a8a8a8;--line:#383838;--line-strong:#555555;--chip:#2b2b2b;--chip-bg:#1e1e1e;--chip-bg-hover:#282828;--chip-ink:#d8d8d8;--chip-on-bg:#3d3d3d;--chip-on-ink:#f2f2f2;--shadow:0 0 0 rgba(0,0,0,0);--card-shadow:0 0 0 rgba(0,0,0,0);--card-shadow-hover:0 0 0 rgba(0,0,0,0);--accent:#2760d8;--on-accent:#fff;--accent-soft:#22304f;--accent-ink:#a6bbe8;--assign:#2760d8;--on-assign:#fff;--assign-soft:#22304f;--assign-ink:#a6bbe8;--visit:#45c473;--on-visit:#0f2417;--visit-soft:#1d3a27;--visit-ink:#a6e8be;--amber:#e0b73e;--on-amber:#2a2208;--amber-soft:#3d3319;--amber-ink:#e8d8a6;--ban:#de6d6d;--on-ban:#2c1212;--ban-soft:#3d1e1e;--ban-ink:#e8a6a6;--upd:#2760d8;--on-upd:#fff;--upd-soft:#22304f;--upd-ink:#a6bbe8;--exc:#e5e5e5;--on-exc:#171717;--non:#ae94db;--gray-badge:#26262a;--gray-badge-ink:#a1a1a6}}
+/* Pseudo-elements need box-sizing named explicitly: a bare * does not
+   match ::before/::after, so without this the timeline dots render
+   content-box in a plain browser (12px + 2.5px borders = 17px, off the
+   line) while a host page that injects its own reset masks it. */
+*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input{min-height:44px;font:inherit}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 18px 56px}
+/* Page title for the public link / external browser, where no host
+   chrome shows the name. Sits above the sticky toolbar and scrolls
+   away with the page; tabs, search, and lists are unchanged. */
+.page-title{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:2px 2px 0}
+@media(max-width:640px){.page-title{font-size:20px}}
+@media(max-width:860px){.stats{grid-template-columns:repeat(3,1fr)}}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:640px){.tabs{grid-template-columns:repeat(6,1fr)}.tab{grid-column:span 2}}
+.tab{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;font-weight:700;cursor:pointer;padding:10px;transition:border-color .15s,color .15s,background .15s}
+.tab:hover{border-color:var(--line-strong);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#tab-g5[aria-selected="true"]{background:var(--assign);border-color:var(--assign);color:var(--on-assign)}
+#tab-visit[aria-selected="true"]{background:var(--visit);border-color:var(--visit);color:var(--on-visit)}
+#tab-hold[aria-selected="true"]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+#tab-exc[aria-selected="true"]{background:var(--ban);border-color:var(--ban);color:var(--on-ban)}
+#tab-upd[aria-selected="true"]{background:var(--upd);border-color:var(--upd);color:var(--on-upd)}
+.search{width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+.search::placeholder{color:var(--muted)}
+.search:focus{outline:none;border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+/* Candidate facility types are text tabs, like the top tab bar: plain
+   text on a hairline, the selected type marked only by the same blue
+   (--accent) underline. The row scrolls sideways (swipe) instead of
+   wrapping, since the type names are long; the district filter below
+   stays gray chips. */
+.type-tabs{position:relative;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:2px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.type-tabs::-webkit-scrollbar{display:none}
+.type-tab{position:relative;flex:none;border:none;background:transparent;box-shadow:none;color:var(--muted);font-size:15px;font-weight:500;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}
+.type-tab:first-child{padding-left:2px}
+.type-tab:last-child{padding-right:2px}
+.type-tab:hover{color:var(--ink)}
+.type-tab[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.type-tab::before{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:999px;background:var(--accent);opacity:0;transform:scaleX(.55);transition:opacity .15s,transform .15s;pointer-events:none}
+.type-tab:first-child::before{left:2px}
+.type-tab:last-child::before{right:2px}
+.type-tab[aria-pressed="true"]::before{opacity:1;transform:scaleX(1)}
+.type-tab-count{margin-left:4px;font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.type-tab:focus-visible{outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.type-tab,.type-tab::before{transition:none}}
+.chip{border:none;box-shadow:var(--card-shadow);background:var(--chip-bg);color:var(--chip-ink);border-radius:999px;padding:8px 15px;cursor:pointer;font-weight:600;font-size:14px;max-width:100%;transition:background .15s,color .15s,transform .1s}
+.chip:hover{background:var(--chip-bg-hover)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-ink);font-weight:700}
+.chip[aria-pressed="true"]:hover{background:var(--chip-on-bg)}
+.count{color:var(--muted);font-size:14px;font-weight:600;margin:14px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);transition:border-color .15s}
+.card:hover{border-color:var(--line-strong)}
+.card h3{margin:0;font-size:16.5px;line-height:1.35;letter-spacing:-.01em}
+/* The 6px gap before a card badge is a space (.badge-gap), not a
+   margin: a space collapses at a line break, so a badge that wraps
+   below the name (or below another badge) starts flush with the
+   name's left edge instead of sitting 6px indented, while a badge
+   beside the name keeps the same 6px gap. The space is set at 24px
+   (Noto Sans KR's space is a quarter em, so 24px gives the 6px) with
+   line-height:0 so it never stretches the title line; every title
+   line keeps the h3 line-height, so badge rows stay evenly spaced. */
+.badge-gap{font-size:24px;line-height:0;letter-spacing:0}
+.badge{display:inline-block;background:var(--gray-badge);color:var(--gray-badge-ink);font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;vertical-align:2px;white-space:nowrap}
+.addr{color:var(--muted);line-height:1.55;font-size:13.5px;margin:0}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.btn{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:11px 8px;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;transition:border-color .15s,filter .15s}
+.btn:hover{border-color:var(--line-strong)}
+.btn.call{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.call:hover{border-color:var(--accent);filter:brightness(.97)}
+.btn.call{gap:6px}
+.btn.call svg{width:16px;height:16px;fill:currentColor;flex:none;display:block}
+.btn.disabled{opacity:.45;pointer-events:none}
+.exrow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;box-shadow:var(--shadow)}
+.exrow b{font-size:16.5px}.exrow .note{color:var(--muted);font-size:13.5px;line-height:1.5}
+.exmeta{flex-basis:100%;color:var(--muted);font-size:13.5px;line-height:1.55;word-break:keep-all}
+.src{font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.src.non{background:var(--gray-badge);color:var(--gray-badge-ink)}
+/* The facility-type badge
+   (아동복지시설(양육) · 다함께돌봄센터 · 가족센터 …) is gray monotone
+   (--gray-badge ground with --gray-badge-ink text), matching the gray
+   badge in the 노션에만 있는 항목 space. The 배정센터 badge (.badge.g5)
+   keeps its blue. */
+.badge.non{background:var(--gray-badge);color:var(--gray-badge-ink)}
+/* The longest facility-type names (성폭력피해자 통합지원시설(해바라기센터),
+   무료직업소개소(공식 가족센터 아님, 폐업 기록)) wrap inside the badge
+   instead of overflowing the card at phone width; short ones are
+   unaffected. */
+.badge.non,.src.non{white-space:normal;word-break:keep-all;overflow-wrap:break-word;max-width:100%;line-height:1}
+.src.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.badge.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.src.visit{background:var(--visit);color:var(--on-visit)}
+.badge.visit{background:var(--visit);color:var(--on-visit)}
+.memo.visit b{color:var(--visit-ink)}
+.src.ban{background:var(--ban);color:var(--on-ban)}
+.badge.ban{background:var(--ban);color:var(--on-ban)}
+.src.hold{background:var(--amber);color:var(--on-amber)}
+.badge.hold{background:var(--amber-soft);color:var(--amber-ink)}
+.hold-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.memo{background:var(--chip);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.55}
+.memo b{color:var(--accent-ink)}
+@media(max-width:560px){.tab{font-size:13.5px;padding:10px 4px;line-height:1.35}}
+.exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+@media(max-width:560px){.exlist{grid-template-columns:1fr}}
+.empty{text-align:center;color:var(--muted);padding:48px 16px;line-height:1.7}
+[hidden]{display:none!important}
+.upd-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px;align-items:center}
+.upd-summary .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+/* Updates use a left date column like the visited tab: the date
+   (12/11) sits left of the timeline, shown only beside the first
+   card of each date — the same date's other rows leave the column
+   blank, and there is no date section heading. */
+.updlog{position:relative;display:flex;flex-direction:column}
+.updlog::before{content:"";position:absolute;left:69px;top:8px;bottom:8px;width:2px;background:var(--line)}
+@media(max-width:560px){.updlog::before{left:61px}}
+.upd-row{position:relative;display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding:0 0 12px}
+@media(max-width:560px){.upd-row{grid-template-columns:48px 1fr;gap:0 28px}}
+.upd-when{text-align:right;padding-top:14px;white-space:nowrap}
+.upd-when b{display:block;font-variant-numeric:tabular-nums;font-size:15px}
+/* The dot is pinned by its center (left = the line's center, pulled back
+   by half its own width) with border-box sizing stated on the dot itself,
+   so its size and alignment hold in any browser, reset or not. */
+.upd-row::after{content:"";position:absolute;left:70px;top:20px;width:12px;height:12px;box-sizing:border-box;transform:translateX(-50%);border-radius:50%;background:var(--muted);border:2.5px solid var(--bg)}
+@media(max-width:560px){.upd-row::after{left:62px}}
+.upd-sep{color:var(--muted);font-weight:700;margin-left:6px}
+.upd-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:var(--shadow)}
+.upd-card h3{margin:0;font-size:16.5px;line-height:1.4;word-break:keep-all}
+.upd-detail{display:inline-block;background:var(--upd-soft);color:var(--upd-ink);font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+/* Update result badges match the category colors used in the other tabs:
+   exclusion results (다른조방문 · 불가능 · …) use the excluded list's red
+   (--ban on --ban-soft), 보류 the amber hold badge, 방문 the green visit
+   badge, 배정 the blue assign badge, 비센터 its purple. Results with no
+   category elsewhere (전화 안 받음 · 전화기 이상) keep the blue default. */
+.upd-detail.ban{background:var(--ban-soft);color:var(--ban)}
+.upd-detail.hold{background:var(--amber-soft);color:var(--amber-ink)}
+.upd-detail.visit{background:var(--visit-soft);color:var(--visit-ink)}
+.upd-detail.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.upd-detail.non{background:var(--chip);color:var(--non)}
+.upd-note{font-size:13.5px;line-height:1.55;margin:8px 0 0;background:var(--chip);border-radius:8px;padding:7px 10px}
+.visit-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px;align-items:center}
+.visit-summary .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.visitlog{position:relative;display:flex;flex-direction:column}
+.visitlog::before{content:"";position:absolute;left:69px;top:8px;bottom:8px;width:2px;background:var(--line)}
+@media(max-width:560px){.visitlog::before{left:61px}}
+.visit-month{position:relative;font-weight:900;font-size:15px;margin:4px 0 12px 88px}
+@media(max-width:560px){.visit-month{margin-left:78px}}
+.visit-row{position:relative;display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding:0 0 12px}
+@media(max-width:560px){.visit-row{grid-template-columns:48px 1fr;gap:0 28px}}
+.visit-when{text-align:right;padding-top:14px;white-space:nowrap}
+.visit-when b{display:block;font-variant-numeric:tabular-nums;font-size:15px}
+.visit-when span{display:block;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);margin-top:2px}
+.visit-row::after{content:"";position:absolute;left:70px;top:20px;width:12px;height:12px;box-sizing:border-box;transform:translateX(-50%);border-radius:50%;background:var(--visit-ink);border:2.5px solid var(--bg)}
+@media(max-width:560px){.visit-row::after{left:62px}}
+.visit-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:var(--shadow)}
+.visit-card h3{margin:0;font-size:16.5px;line-height:1.4;word-break:keep-all}
+.visit-detail{display:inline-block;background:var(--visit-soft);color:var(--visit-ink);font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;vertical-align:2px;white-space:nowrap}
+.visit-meta{color:var(--muted);font-size:13.5px;line-height:1.55;margin:6px 0 0;word-break:keep-all}
+.visit-note{font-size:13.5px;line-height:1.55;margin:8px 0 0;background:var(--chip);border-radius:8px;padding:7px 10px}
+.visit-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.visit-actions .btn{flex:0 1 auto;padding:8px 14px;font-size:13.5px;min-height:40px}
+.visit-actions .btn.call{background:var(--visit);border-color:var(--visit);color:var(--on-visit)}
+.visit-actions .btn.call:hover{border-color:var(--visit)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1}
+/* Apple-style continuous corners at iOS UI scale (not the 55pt display
+   corner): cards curve over ~24px, controls over 14-16px, with a gentle
+   superellipse (exponent ~3.4 in the script below) so curvature eases in
+   from the straight edge. Buttons keep a hairline edge, but the six tabs
+   and the search field carry no edge line at all — like the center list
+   items below, a soft neutral shadow separates them from the background.
+   Center list items
+   (candidate / assigned / on-hold cards, excluded rows, visited and
+   update cards) carry no edge color at all — not even their category
+   color — and are separated from the background by a soft neutral shadow
+   instead; the category still reads from the badge on each card. The edge
+   is drawn as a silhouette layer (::before) behind an inset fill layer
+   (::after), both clipped to the same continuous curve, so the hairline
+   keeps an even thickness all the way around the corner. Filled controls
+   (selected tab, call button) set the edge to their own fill color. */
+.tab{--corner:16px}
+.search-wrap{--corner:16px;width:100%}
+.card{--corner:24px}
+.btn{--corner:14px}
+.exrow{--corner:18px}
+.memo{--corner:14px}
+.upd-card,.visit-card{--corner:20px}
+.visit-note,.upd-note{--corner:12px}
+.tab,.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note{border-radius:calc(var(--corner)*.8)}
+@supports (corner-shape:superellipse(1.7)){
+.tab,.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note{border-radius:var(--corner);corner-shape:superellipse(1.7)}
+}
+.tab,.search-wrap,.card,.btn,.exrow,.upd-card,.visit-card{--fill:var(--surface);--edge:var(--line);--edge-w:1px;border:var(--edge-w) solid var(--edge);background:var(--fill);box-shadow:none}
+.tab:hover,.btn:hover{--edge:var(--line-strong)}
+.tab[aria-selected="false"]:hover,.btn:not(.call):hover{--fill:var(--chip);background:var(--chip)}
+.card,.exrow,.upd-card,.visit-card{--edge:var(--surface);box-shadow:var(--card-shadow);transition:box-shadow .15s}
+.card:hover{box-shadow:var(--card-shadow-hover)}
+@media(prefers-color-scheme:dark){.card,.exrow,.upd-card,.visit-card{--edge:var(--surface)}.card:hover{--edge:var(--surface)}}
+/* Tabs + search: no edge line, shadow only (edge layer matches the fill,
+   so no rim shows; selected tabs below set it to their fill color). */
+.tab,.search-wrap{--edge:var(--surface);box-shadow:var(--card-shadow)}
+.tab{transition:color .15s,background .15s,box-shadow .15s}
+.tab:hover{--edge:var(--surface);box-shadow:var(--card-shadow-hover)}
+.tab[aria-selected="false"]:hover{--edge:var(--chip)}
+.btn.call{--fill:var(--accent);--edge:var(--accent)}
+.btn.call:hover{--fill:var(--accent);--edge:var(--accent);filter:none}
+.visit-actions .btn.call{--fill:var(--visit);--edge:var(--visit)}
+.visit-actions .btn.call:hover{--fill:var(--visit);--edge:var(--visit)}
+.tab[aria-selected="true"]{--fill:var(--accent);--edge:var(--accent)}
+#tab-g5[aria-selected="true"]{--fill:var(--assign);--edge:var(--assign)}
+#tab-visit[aria-selected="true"]{--fill:var(--visit);--edge:var(--visit)}
+#tab-hold[aria-selected="true"]{--fill:var(--amber);--edge:var(--amber)}
+#tab-exc[aria-selected="true"]{--fill:var(--ban);--edge:var(--ban)}
+#tab-upd[aria-selected="true"]{--fill:var(--upd);--edge:var(--upd)}
+.search{border:none;background:transparent}
+.search:focus{box-shadow:none}
+.search:focus-visible{outline:none}
+.search-wrap:focus-within{--edge:var(--surface);box-shadow:0 0 0 3px var(--accent-soft),var(--card-shadow)}
+/* Filter chips in every tab: white pills (surface in dark mode) at rest,
+   gray fill when selected — no black fill. */
+.toolbar{border-bottom:1px solid var(--line);box-shadow:none}
+.smooth{position:relative;z-index:0;border-width:0!important}
+.memo.smooth,.visit-note.smooth,.upd-note.smooth{border-radius:0!important;clip-path:var(--clip)}
+.tab.smooth,.search-wrap.smooth,.card.smooth,.btn.smooth,.exrow.smooth,.upd-card.smooth,.visit-card.smooth{background:transparent!important;box-shadow:none}
+.tab.smooth,.search-wrap.smooth,.card.smooth,.exrow.smooth,.upd-card.smooth,.visit-card.smooth{box-shadow:var(--card-shadow)}
+.tab.smooth:hover,.card.smooth:hover{box-shadow:var(--card-shadow-hover)}
+.search-wrap.smooth:focus-within{box-shadow:0 0 0 3px var(--accent-soft),var(--card-shadow)}
+.tab.smooth::before,.search-wrap.smooth::before,.card.smooth::before,.btn.smooth::before,.exrow.smooth::before,.upd-card.smooth::before,.visit-card.smooth::before{content:"";position:absolute;inset:0;background:var(--edge);clip-path:var(--clip);z-index:-2;pointer-events:none;transition:background .15s}
+.tab.smooth::after,.search-wrap.smooth::after,.card.smooth::after,.btn.smooth::after,.exrow.smooth::after,.upd-card.smooth::after,.visit-card.smooth::after{content:"";position:absolute;inset:var(--edge-w);background:var(--fill);clip-path:var(--clip-in);z-index:-1;pointer-events:none;transition:background .15s}
+.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab,.chip,.card,.exrow,.upd-card,.visit-card,.btn,.search,.toast,.tab.smooth::before,.tab.smooth::after,.search-wrap.smooth::before,.search-wrap.smooth::after,.card.smooth::before,.card.smooth::after,.btn.smooth::before,.btn.smooth::after,.exrow.smooth::before,.exrow.smooth::after,.upd-card.smooth::before,.upd-card.smooth::after,.visit-card.smooth::before,.visit-card.smooth::after{transition:none}}
+/* Tab label parts: the short label shows in the text-tab row below; the
+   full label stays in the markup but is not displayed. */
+.tab-short{display:none}
+.tab-count{margin-left:4px}
+/* Top bar at every width: the six tabs sit in one row as plain text
+   (후보 · 배정 · 방문 · 보류 · 제외 · 업데이트) with the count small
+   underneath — no box, no fill, no shadow. Only the selected tab is
+   marked, by an underline in the existing blue (--accent) for every tab,
+   whatever its category color elsewhere. The continuous-corner fill/edge
+   layers (.smooth::before/after) are switched off here; ::before is
+   reused as the underline. */
+.tabs{grid-template-columns:repeat(6,1fr);gap:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tab{grid-column:auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-height:54px;padding:8px 0 10px;border:none;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:clamp(12.5px,3.75vw,15px);font-weight:500;line-height:1.25;letter-spacing:-.02em;-webkit-tap-highlight-color:transparent;--fill:transparent;--edge:transparent}
+.tab:hover,.tab[aria-selected="false"]:hover{background:transparent;box-shadow:none;color:var(--ink);--fill:transparent;--edge:transparent}
+.tab.smooth,.tab.smooth:hover{background:transparent!important;box-shadow:none}
+.tab[aria-selected="true"],#tab-g5[aria-selected="true"],#tab-visit[aria-selected="true"],#tab-hold[aria-selected="true"],#tab-exc[aria-selected="true"],#tab-upd[aria-selected="true"]{background:transparent;border-color:transparent;color:var(--ink);font-weight:700;--fill:transparent;--edge:transparent}
+.tab::before,.tab.smooth::before{content:"";position:absolute;top:auto;left:10px;right:10px;bottom:-1px;height:3px;border-radius:999px;background:var(--accent);clip-path:none;z-index:1;opacity:0;transform:scaleX(.55);transition:opacity .15s,transform .15s;pointer-events:none}
+.tab[aria-selected="true"]::before{opacity:1;transform:scaleX(1)}
+.tab.smooth::after{display:none}
+.tab-full{display:none}
+.tab-short{display:block;white-space:nowrap}
+.tab-count{display:block;margin-left:0;font-size:11.5px;font-weight:500;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Desktop: the same text-tab row with slightly larger type; the blue
+   underline keeps a fixed segment width instead of spanning the whole
+   wide column. */
+@media(min-width:641px){
+.tab{min-height:58px;padding:9px 0 11px;font-size:16.5px}
+.tab-count{font-size:12.5px}
+.tab::before,.tab.smooth::before{left:max(10px,calc(50% - 44px));right:max(10px,calc(50% - 44px))}
+}
+@media(prefers-reduced-motion:reduce){.tab::before{transition:none}}
+/* Excluded-list reason badges: every exclusion reason (다른 조 공식배정 ·
+   다른 조 방문 · 전화 연락 · 직접 제외 · 방문한 곳 · 보류 · 불가능) uses
+   the existing red (--ban, the 불가능 red) as the text color on the light
+   red ground (--ban-soft), the same soft-ground/colored-text arrangement
+   as before — except the facility-type badge, which is gray monotone
+   (--gray-badge ground with --gray-badge-ink text), and the 배정센터
+   badge, which follows the same arrangement in blue: light blue ground
+   (--assign-soft) with blue text (--assign-ink). Scoped to the
+   excluded rows only. */
+.exrow .src{background:var(--ban-soft);color:var(--ban)}
+.exrow .src.non{background:var(--gray-badge);color:var(--gray-badge-ink)}
+.exrow .src.g5{background:var(--assign-soft);color:var(--assign-ink)}
+/* Check notes (a candidate's flag, a phone number shared with another
+   center) show on the card in the hold-badge amber ink, so a note such
+   as "전화 확인 필요" is read before the call, not only found by search. */
+.flag{margin:0;font-size:13.5px;line-height:1.5;color:var(--amber-ink);word-break:keep-all}
+.exrow .exmeta.flag{color:var(--amber-ink)}
+/* Focus outline sits directly on the dark background, where the navy
+   --accent-ink would vanish; use the main blue there instead. */
+@media(prefers-color-scheme:dark){:focus-visible,.tab:focus-visible,.btn:focus-visible{outline-color:var(--accent)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="page-title">소치ST 비센터 찾기</h1>
+<div class="toolbar">
+<div class="tabs" role="tablist" aria-label="목록">
+<button class="tab" id="tab-cand" role="tab" aria-selected="true" aria-controls="view-cand" tabindex="0"><span class="tab-label"><span class="tab-full">후보 센터</span><span class="tab-short">후보</span></span><span class="tab-count" id="tab-cand-count"></span></button>
+<button class="tab" id="tab-g5" role="tab" aria-selected="false" aria-controls="view-g5" tabindex="-1"><span class="tab-label"><span class="tab-full">배정센터</span><span class="tab-short">배정</span></span><span class="tab-count" id="tab-g5-count"></span></button>
+<button class="tab" id="tab-visit" role="tab" aria-selected="false" aria-controls="view-visit" tabindex="-1"><span class="tab-label"><span class="tab-full">방문한 곳</span><span class="tab-short">방문</span></span><span class="tab-count" id="tab-visit-count"></span></button>
+<button class="tab" id="tab-hold" role="tab" aria-selected="false" aria-controls="view-hold" tabindex="-1"><span class="tab-label"><span class="tab-full">보류</span><span class="tab-short">보류</span></span><span class="tab-count" id="tab-hold-count"></span></button>
+<button class="tab" id="tab-exc" role="tab" aria-selected="false" aria-controls="view-exc" tabindex="-1"><span class="tab-label"><span class="tab-full">제외 목록</span><span class="tab-short">제외</span></span><span class="tab-count" id="tab-exc-count"></span></button>
+<button class="tab" id="tab-upd" role="tab" aria-selected="false" aria-controls="view-upd" tabindex="-1"><span class="tab-label"><span class="tab-full">최근 업데이트</span><span class="tab-short">업데이트</span></span><span class="tab-count" id="tab-upd-count"></span></button>
+</div>
+<input class="search" id="q" type="search" placeholder="검색" aria-label="검색">
+</div>
+
+<div id="view-cand" role="tabpanel" aria-labelledby="tab-cand">
+<p class="count" id="cand-count"></p>
+<div class="type-tabs" id="chips-cand-type" role="group" aria-label="후보 시설종류별 보기"></div>
+<div class="chips" id="chips-cand" role="group" aria-label="후보 구별 보기"></div>
+<div class="grid" id="cand-grid"></div>
+<div class="empty" id="cand-empty" hidden>없어요</div>
+</div>
+
+<div id="view-g5" role="tabpanel" aria-labelledby="tab-g5" hidden>
+<p class="count" id="g5-count"></p>
+<div class="grid" id="g5-grid"></div>
+<div class="empty" id="g5-empty" hidden>없어요</div>
+</div>
+
+<div id="view-visit" role="tabpanel" aria-labelledby="tab-visit" hidden>
+<p class="count" id="visit-count"></p>
+<div class="visit-summary" id="visit-summary" role="group" aria-label="방문 월별·순서 보기"></div>
+<div class="visitlog" id="visit-log"></div>
+<div class="empty" id="visit-empty" hidden>없어요</div>
+</div>
+
+<div id="view-hold" role="tabpanel" aria-labelledby="tab-hold" hidden>
+<p class="count" id="hold-count"></p>
+<div class="hold-summary" id="hold-summary" role="group" aria-label="보류 사유별 보기"></div>
+<div class="grid" id="hold-grid"></div>
+<div class="empty" id="hold-empty" hidden>없어요</div>
+</div>
+
+<div id="view-exc" role="tabpanel" aria-labelledby="tab-exc" hidden>
+<p class="count" id="exc-count"></p>
+<div class="chips" id="chips-exc" role="group" aria-label="제외 분류별 보기"></div>
+<div class="exlist" id="exc-list"></div>
+<div class="empty" id="exc-empty" hidden>없어요</div>
+</div>
+
+<div id="view-upd" role="tabpanel" aria-labelledby="tab-upd" hidden>
+<p class="count" id="upd-count"></p>
+<div class="upd-summary" id="upd-summary" role="group" aria-label="업데이트 월별·순서 보기"></div>
+<div class="updlog" id="upd-log"></div>
+<div class="empty" id="upd-empty" hidden>없어요</div>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var CANDIDATES = [{"name": "동구 다함께돌봄센터 아름드리 꿈터", "district": "동구", "type": "다함께돌봄센터", "address": "대구광역시 동구 안심로16길 51", "phone": "053-964-0612", "flag": "동구청소년문화의집 아름드리와 같은 건물, 별개 프로그램"}, {"name": "북구 다함께돌봄센터(대구칠곡)", "district": "북구", "type": "다함께돌봄센터", "address": "대구광역시 북구 칠곡중앙대로116길 12", "phone": "053-324-9180"}, {"name": "수성구 다함께돌봄센터(매호)", "district": "수성구", "type": "다함께돌봄센터", "address": "대구광역시 수성구 천을로 180", "phone": "053-791-0801"}, {"name": "수성구 다함께돌봄센터(범어)", "district": "수성구", "type": "다함께돌봄센터", "address": "대구광역시 수성구 청호로 409-1", "phone": "053-755-3260"}, {"name": "수성구 다함께돌봄센터(지산)", "district": "수성구", "type": "다함께돌봄센터", "address": "대구광역시 수성구 지산로11길 6-9", "phone": "053-721-7974"}, {"name": "수성구 다함께돌봄센터(해바라기방과후)", "district": "수성구", "type": "다함께돌봄센터", "address": "대구광역시 수성구 달구벌대로617길 11", "phone": "053-793-6879", "flag": "주소 불일치: 수성구 돌봄지도는 '천을로 37, 2층' — 연락 시 확인"}, {"name": "수성구 다함께돌봄센터(행복숲)", "district": "수성구", "type": "다함께돌봄센터", "address": "대구광역시 수성구 동대구로8길 45", "phone": "053-768-1238"}, {"name": "수성구 다함께돌봄센터(롯데캐슬더퍼스트수성)", "district": "수성구", "type": "다함께돌봄센터", "address": "대구광역시 수성구 수성로69길 70", "phone": "053-716-1399"}, {"name": "수성구 다함께돌봄센터(어울림)", "district": "수성구", "type": "다함께돌봄센터", "address": "대구광역시 수성구 청수로31길 45", "phone": "053-761-5550"}, {"name": "아이꿈 다함께돌봄센터", "district": "달서구", "type": "다함께돌봄센터", "address": "대구광역시 달서구 와룡로51길 25", "phone": "053-283-2004", "flag": "달서아이꿈센터 3층 — 제외 목록의 달서아이꿈센터(복합시설)와 별개"}, {"name": "유천 다함께돌봄센터", "district": "달서구", "type": "다함께돌봄센터", "address": "대구광역시 달서구 조암로 175", "phone": "053-268-2004"}, {"name": "달성군 다함께돌봄센터", "district": "달성군", "type": "다함께돌봄센터", "address": "대구광역시 달성군 현풍읍 테크노중앙대로 231", "phone": "053-617-0701", "flag": "대구달성군가족센터와 같은 건물, 별개 시설"}, {"name": "새볕원", "district": "북구", "type": "아동복지시설(양육·일시보호·보호치료·자립지원)", "address": "대구광역시 북구 영송로 36-6", "phone": "053-323-0127", "memo": "일시보호시설 · 초등 약 9명(기부플랫폼 참고치·시점 미상)", "flag": "정원 표기 충돌: 대구시 표 20명 vs 역사문화대전 60명"}, {"name": "에덴그룹홈(남)", "district": "남구", "type": "공동생활가정(그룹홈)", "address": "대구광역시 남구 현충로26길 40-1", "phone": "053-623-1613", "memo": "정원 6명, 초등 구성 미확인"}, {"name": "해맑은아이들의집(남)", "district": "남구", "type": "공동생활가정(그룹홈)", "address": "대구광역시 남구 안지랑로11길 83", "phone": "053-625-2592", "memo": "정원 5명, 초등 구성 미확인"}, {"name": "해맑은친구들의집(여)", "district": "남구", "type": "공동생활가정(그룹홈)", "address": "대구광역시 남구 안지랑로 60-1", "phone": "053-656-8731", "memo": "정원 5명, 초등 구성 미확인"}, {"name": "등불의집(남)", "district": "남구", "type": "공동생활가정(그룹홈)", "address": "대구광역시 남구 두류공원로12길 25-62", "phone": "053-642-6090", "memo": "정원 7명, 초등 구성 미확인"}, {"name": "사랑의울타리(여)", "district": "북구", "type": "공동생활가정(그룹홈)", "address": "대구광역시 북구 학정로48길 32-3", "phone": "053-313-1701", "memo": "정원 7명, 초등 구성 미확인"}, {"name": "소망의울타리(남)", "district": "북구", "type": "공동생활가정(그룹홈)", "address": "대구광역시 북구 학남로17길 20-39, 3층", "phone": "053-626-3415", "memo": "정원 6명, 초등 구성 미확인", "flag": "시설장 표기 충돌: 대구시 표 오주영 vs 가이드 정철희"}, {"name": "예빛그룹홈(남)", "district": "수성구", "type": "공동생활가정(그룹홈)", "address": "대구광역시 수성구 지범로31길 11-8", "phone": "053-784-0231", "memo": "정원 7명, 초등 구성 미확인"}, {"name": "우리들세상남학생", "district": "달서구", "type": "공동생활가정(그룹홈)", "address": "대구광역시 달서구 월배로 199-18", "phone": "053-638-7922", "memo": "정원 7명, 초등 구성 미확인"}, {"name": "우리들세상여학생", "district": "달서구", "type": "공동생활가정(그룹홈)", "address": "대구광역시 달서구 월배로 199-18", "phone": "053-639-3922", "memo": "정원 7명, 초등 구성 미확인", "flag": "전화 충돌: 2025 가이드에는 053-630-3922 (달서구청 표기 우선)"}, {"name": "소망모자원", "district": "서구", "type": "한부모가족복지시설", "address": "대구광역시 서구 새방로25길 46", "phone": "053-557-5798", "memo": "생활지원 · 36세대, 초등 자녀 수 미확인"}, {"name": "하은빌리지", "district": "남구", "type": "한부모가족복지시설", "address": "대구광역시 남구 대덕로 181", "phone": "053-471-4096", "memo": "생활지원 · 24세대, 초등 자녀 수 미확인"}, {"name": "목련모자원", "district": "수성구", "type": "한부모가족복지시설", "address": "대구광역시 수성구 파동로26길 6", "phone": "053-763-5185", "memo": "생활지원 · 24세대, 초등 자녀 수 미확인"}, {"name": "대구클로버", "district": "달서구", "type": "한부모가족복지시설", "address": "대구광역시 달서구 두류공원로 259", "phone": "053-654-0181", "memo": "양육지원 · 6세대, 초등 자녀 수 미확인"}, {"name": "서구청소년수련관", "district": "서구", "type": "청소년수련시설", "address": "대구광역시 서구 문화로 122", "phone": "053-572-2460", "memo": "방과후아카데미 운영 · 정원 40명"}, {"name": "수성구청소년수련관", "district": "수성구", "type": "청소년수련시설", "address": "대구광역시 수성구 청수로45길 100", "phone": "053-761-9400(내선4)", "memo": "다와센터 운영 · 정원 40명"}, {"name": "달서구청소년수련관", "district": "달서구", "type": "청소년수련시설", "address": "대구광역시 달서구 상화로 420", "phone": "053-639-7015", "memo": "방과후아카데미 운영"}, {"name": "달서구청소년문화의집", "district": "달서구", "type": "청소년수련시설", "address": "대구광역시 달서구 조암로 129", "phone": "053-218-1318", "memo": "방과후아카데미 운영 · 초등 2개반"}, {"name": "동구청소년문화의집", "district": "동구", "type": "청소년수련시설", "address": "대구광역시 동구 아양로9길 36", "phone": "053-956-3415", "memo": "방과후아카데미 운영 · 정원 20명"}, {"name": "동구청소년문화의집 아름드리", "district": "동구", "type": "청소년수련시설", "address": "대구광역시 동구 안심로16길 51", "phone": "053-965-9905", "memo": "방과후아카데미 운영 · 초등 20명 · 중등 20명", "flag": "동구 다함께돌봄센터 아름드리 꿈터와 같은 건물, 별개 프로그램"}, {"name": "대구광역시청소년문화의집", "district": "남구", "type": "청소년수련시설", "address": "대구광역시 남구 명덕로34길 16", "phone": "053-661-1331~3", "memo": "방과후아카데미 운영 · 정원 약 20명"}, {"name": "북구청소년회관", "district": "북구", "type": "청소년수련시설", "address": "대구광역시 북구 검단로 71-17", "phone": "053-384-6986", "memo": "초등 방과후아카데미 운영 · 정원 40명"}, {"name": "북구청소년문화의집 별하누리", "district": "북구", "type": "청소년수련시설", "address": "대구광역시 북구 칠곡중앙대로 561", "phone": "053-323-1318", "memo": "방과후아카데미 운영 · 회관·문화의집 2개 장소에서 접수·운영"}, {"name": "달성군청소년센터", "district": "달성군", "type": "청소년수련시설", "address": "대구광역시 달성군 논공읍 논공로 252", "phone": "053-670-1331~3", "memo": "방과후아카데미 운영 · 보건소 검진·연계 치과 · 2025년 달성군보건소 건강증진 연계 이력 있음(치과 아님) — 사전 문의 필요"}, {"name": "달성군청소년센터", "district": "달성군", "type": "청소년수련시설", "address": "대구광역시 달성군 논공읍 논공로 252", "phone": "053-670-1381~3", "memo": "다문화형 방과후아카데미 운영 · 다문화가정 청소년 50% 이상"}, {"name": "달성군청소년문화의집", "district": "달성군", "type": "청소년수련시설", "address": "대구광역시 달성군 가창면 가창로220길 8", "phone": "053-760-7721", "memo": "방과후아카데미 운영 · 정원 40명"}, {"name": "대구광역시청소년수련원", "district": "달서구", "type": "청소년수련시설", "address": "대구광역시 달서구 앞산순환로 180", "phone": "053-656-6655"}, {"name": "대구청소년문화의집 꼼지락발전소", "district": "서구", "type": "청소년수련시설", "address": "대구광역시 서구 국채보상로34길 48-1", "phone": "053-216-2360"}, {"name": "지산종합사회복지관", "district": "수성구", "type": "종합사회복지관", "address": "대구광역시 수성구 용학로 325", "phone": "053-781-5156", "memo": "아동방과후교실 · 등록제 확인 · 수업 장소는 목련분관(용학로33길 15)", "flag": "수성구 드림스타트 지원 언급 있음 — 치과치료지원 중복 여부 확인"}, {"name": "성서종합사회복지관", "district": "달서구", "type": "종합사회복지관", "address": "대구광역시 달서구 신당로 56", "phone": "053-583-1284", "memo": "별빛교실(공부방) · 대상 학년 미상 — 초등 포함 여부·등록제 확인 필요", "flag": "토담지역아동센터는 같은 복지관 내 별도 시설"}, {"name": "청곡종합사회복지관", "district": "수성구", "type": "종합사회복지관", "address": "대구광역시 수성구 노변공원로 49-1", "phone": "053-793-9411", "memo": "방과후교실 · 아동·청소년(학년 미상) — 초등 포함 여부·등록제 확인 필요", "flag": "느린학습아동 '오색빛깔 위드업'(초등 1~6학년 5명)은 별도 소규모 사업"}, {"name": "산격종합사회복지관", "district": "북구", "type": "종합사회복지관", "address": "대구광역시 북구 연암로 183", "phone": "053-381-9193", "memo": "아이누리방과후학교 · 저소득가정 아동 · 등록제 미확인"}, {"name": "남산종합사회복지관", "district": "중구", "type": "종합사회복지관", "address": "대구광역시 중구 남산로7길 80", "phone": "053-254-2562", "memo": "정원 10명 · 등록제 확인 · 직통 070-4018-5709~5711\n2025년 구강검진·양치교육 실시 이력 있음 — 검진 중복 여부 확인 필요", "flag": "남산기독교종합사회복지관(관덕정길 16)과 별개 시설"}, {"name": "신당종합사회복지관", "district": "달서구", "type": "종합사회복지관", "address": "대구광역시 달서구 신당로 55", "phone": "053-581-8310", "memo": "아동야간보호 '초록꿈터' · 2026.12.31까지 · 등록제 미확인"}, {"name": "본리종합사회복지관", "district": "달서구", "type": "종합사회복지관", "address": "대구광역시 달서구 당산로 37-14", "phone": "053-563-1007", "memo": "달봄어린이센터 · 분기별 등록제", "flag": "과목별 분기 강좌 형태라 단일 학급이 아님 — 검진 시 강좌별 집단 확인 필요"}, {"name": "안심종합사회복지관", "district": "동구", "type": "종합사회복지관", "address": "대구광역시 동구 율하동로 76", "phone": "053-962-4137", "memo": "아동야간보호사업 · 대상 학년·운영 시간 미확인 — 전화 확인 필요"}, {"name": "선린종합사회복지관", "district": "북구", "type": "종합사회복지관", "address": "대구광역시 북구 관음동로9길 10-25", "phone": "053-323-2297", "memo": "아동청소년 야간보호사업 · 학년 미상 — 현재 운영·대상 전화 확인 필요"}, {"name": "홀트대구종합사회복지관", "district": "수성구", "type": "종합사회복지관", "address": "대구광역시 수성구 달구벌대로488길 13", "phone": "053-746-7501", "memo": "드림스타트 방과후교실 · 저소득 아동(범어·만촌·수성4가동) · 등록 형태 확인 필요", "flag": "드림스타트는 치과치료지원을 제공하는 곳이라 대상 기준에 맞는지 확인 필요"}, {"name": "가정종합사회복지관", "district": "북구", "type": "종합사회복지관", "address": "대구광역시 북구 대동로10길 9", "phone": "053-955-8310"}, {"name": "함장종합사회복지관", "district": "수성구", "type": "종합사회복지관", "address": "대구광역시 수성구 들안로19길 48", "phone": "053-763-1182", "memo": "같은 주소에 수성구 다함께돌봄센터(함장) 별도 운영 (053-763-1184)"}, {"name": "대구동구가족센터", "district": "동구", "type": "가족센터", "address": "대구광역시 동구 안심로 300, 5층", "phone": "053-961-2203", "memo": "다문화가족 자녀 기초학습지원 · 저·고학년 분리 · 기초학습 담당 053-962-2266"}, {"name": "대구수성구가족센터", "district": "수성구", "type": "가족센터", "address": "대구광역시 수성구 달구벌대로526길 50, 1-2층(만촌동, 수성행복드림센터)", "phone": "053-795-4300", "memo": "다문화가족 자녀 기초학습지원 · 운영 요일·시간 확인 필요 · 다문화 직통 053-764-4317"}, {"name": "대구달서구가족센터", "district": "달서구", "type": "가족센터", "address": "대구광역시 달서구 야외음악당로13길 60(성당동)", "phone": "053-593-1511", "memo": "다문화가족 자녀 기초학습지원 · 저·고학년 7그룹 · 수업 장소 다가온·진천공동육아나눔터 · 다문화사업팀 053-657-1511"}, {"name": "대구달성군가족센터", "district": "달성군", "type": "가족센터", "address": "대구광역시 달성군 현풍읍 테크노중앙대로 231, 1층(달성군교육문화복지센터)", "phone": "053-636-7390", "memo": "다문화가족 자녀 기초학습지원 · 연중 상시 접수", "flag": "초등만 따로 모이는 그룹인지 확인 필요"}, {"name": "대구광역시 학교밖청소년지원센터 꿈드림", "district": "남구", "type": "학교밖청소년지원센터", "address": "대구광역시 남구 명덕로34길 16, 2층", "phone": "053-431-1388", "memo": "광역(시) 센터 · 구·군 센터와 별개 · 배정 미확인 · 연락 기록 없음"}, {"name": "대구 남구 학교밖청소년지원센터 꿈드림", "district": "남구", "type": "학교밖청소년지원센터", "address": "대구광역시 남구 현충로 64, 5층", "phone": "053-652-5656", "memo": "배정 미확인 · 연락 기록 없음"}, {"name": "대구 달서구 학교밖청소년지원센터 꿈드림", "district": "달서구", "type": "학교밖청소년지원센터", "address": "대구광역시 달서구 서당로 30, 1층(성서센터) · 학산로7길 39(월배센터)", "phone": "053-592-1378(성서) · 053-638-1378(월배)", "memo": "성서·월배 2곳 운영 · 배정 미확인 · 연락 기록 없음"}, {"name": "대구 달성군 학교밖청소년지원센터 꿈드림", "district": "달성군", "type": "학교밖청소년지원센터", "address": "대구광역시 달성군 현풍읍 테크노중앙대로 231, 3층", "phone": "053-614-1389", "memo": "배정 미확인 · 연락 기록 없음"}, {"name": "대구 북구 학교밖청소년지원센터 꿈드림", "district": "북구", "type": "학교밖청소년지원센터", "address": "대구광역시 북구 검단로 71-17, 204호", "phone": "053-384-6985", "flag": "북구청소년회관과 같은 건물, 별개 시설", "memo": "배정 미확인 · 연락 기록 없음"}, {"name": "대구 서구 학교밖청소년지원센터 꿈드림", "district": "서구", "type": "학교밖청소년지원센터", "address": "대구광역시 서구 서대구로7길 46, 3층", "phone": "053-562-8310", "memo": "배정 미확인 · 연락 기록 없음"}, {"name": "대구 수성구 학교밖청소년지원센터 꿈드림", "district": "수성구", "type": "학교밖청소년지원센터", "address": "대구광역시 수성구 달구벌대로 2451, 범어도서관 5층", "phone": "053-666-4206", "memo": "배정 미확인 · 연락 기록 없음"}, {"name": "대구 중구 학교밖청소년지원센터 꿈드림", "district": "중구", "type": "학교밖청소년지원센터", "address": "대구광역시 중구 국채보상로 541, 8층", "phone": "053-422-2121", "memo": "배정 미확인 · 대구YMCA 계열 확인"}, {"name": "대구광역시 남자중장기청소년쉼터", "district": "남구", "type": "청소년쉼터", "address": "대구광역시 남구 봉덕남로 104-1", "phone": "053-426-2275", "memo": "검토 중 · 애들 4명 규모"}, {"name": "대구광역시 여자중장기청소년쉼터", "district": "달서구", "type": "청소년쉼터", "address": "대구광역시 달서구 당산로 106, 4층", "phone": "053-426-2276", "memo": "하루이틀 머무는 아이들이 많음"}, {"name": "달서구 남자단기청소년쉼터", "district": "달서구", "type": "청소년쉼터", "address": "대구광역시 달서구 와룡로10안길 11", "phone": "053-526-1318"}, {"name": "대구광역시 여자단기청소년쉼터", "district": "중구", "type": "청소년쉼터", "address": "대구광역시 중구 중앙대로81길 66-5, 4층", "phone": "053-659-6290"}, {"name": "대구광역시 일시청소년쉼터(고정형)", "district": "수성구", "type": "청소년쉼터", "address": "대구광역시 수성구 동원로1길 5, 2층", "phone": "053-764-1388", "memo": "이동형도 있음 (053-754-1388)"}, {"name": "사단법인 이주와 가치", "district": "달서구", "type": "다문화·이주 지원기관", "address": "대구광역시 달서구 성서로72길 15, 302호", "phone": "053-585-2987", "memo": "이주여성 인권지원단체 · 검진 체크 표시 있음, 방문 확인 필요"}, {"name": "홀트대구한부모가족복지상담소", "district": "달서구", "type": "한부모가족복지상담소", "address": "대구광역시 달서구 두류공원로 259, 3층", "phone": "053-756-0183", "memo": "2025년 3월 개소 · 거주 시설이 아닌 상담소"}, {"name": "대구기독교청년회(YMCA)", "district": "중구", "type": "그 외 기관", "address": "대구광역시 중구 중앙대로 375 (본관)", "phone": "053-255-0218", "memo": "기독교 민간단체 · 이메일로 달라함 보냄"}, {"name": "성서공단노동조합", "district": "달서구", "type": "그 외 기관", "address": "대구광역시 달서구 성서로72길 5, 4층", "phone": "053-585-6200", "memo": "노동단체 · 노동상담소 운영"}, {"name": "사회복지법인 무일복지재단", "district": "남구", "type": "그 외 기관", "address": "대구광역시 남구 중앙대로 122", "phone": "053-471-0991", "memo": "구 영남불교대학복지재단 · 시설이 아닌 운영 법인"}, {"name": "두리지역아동센터", "district": "미확인", "type": "그 외 기관", "address": "", "phone": "", "memo": "시설 실체 확인 안 됨 · 두리사회적협동조합(운영 법인) 추정"}];
+var GROUP5 = [{"name": "달서아동발달연구소", "district": "달서구", "type": "아동발달재활기관", "formal": "", "address": "대구광역시 달서구 장기로 251, 3층 (장기동)", "phone": "053-522-3975", "memo": "PDF 5조 배정, 전화 연락 거절. 지역아동센터가 아니라 발달재활서비스·아동청소년심리지원 제공기관. 서구·달서구 달서지역아동센터와 다른 곳."}];
+var EXCLUDED = [{"name": "남산기독교종합사회복지관", "source": "PDF", "note": "비센터(복지관)", "address": "대구광역시 중구 관덕정길 16", "phone": "053-257-1244"}, {"name": "대구아동복지센터", "source": "PDF", "note": "비센터(양육시설)", "address": "대구광역시 남구 대덕로 193", "phone": "053-473-3771", "memo": "8/13 배정만, 결과 없음"}, {"name": "수성구보건소", "source": "PDF", "note": "비센터", "address": "", "phone": "", "memo": "드림스타트 운영 · PDF에서 한 행으로 배정된 기록"}, {"name": "신암초등학교", "source": "PDF", "note": "비센터", "address": "", "phone": ""}, {"name": "채송화어린이집", "source": "PDF", "note": "비센터(어린이집)", "address": "", "phone": "", "memo": "거절(부모님들이 원하지 않음)"}, {"name": "SOS아동보호센터", "source": "PDF", "note": "비센터", "address": "대구광역시 수성구 만촌1동 636-4", "phone": "053-756-7348", "memo": "일시보호시설, SOS어린이마을과 별개"}, {"name": "수성구다함께돌봄센터(수성)", "source": "PDF", "note": "비센터(다함께돌봄)", "address": "대구광역시 수성구 신천동로86길 25", "phone": "053-752-6701"}, {"name": "한몸그룹홈", "source": "PDF", "note": "비센터(그룹홈)", "address": "대구광역시 중구 국채보상로149길 8, 아펠바움 501호", "phone": "053-423-8538", "memo": "공동생활가정(그룹홈), 운영 꿈틀언덕 사회적협동조합"}, {"name": "대구신망애원", "source": "PDF", "note": "비센터(양육시설)", "address": "대구광역시 수성구 희망로 121", "phone": "053-763-7139", "memo": "8/14 아이들 각자 받는 치료 있음, 거절"}, {"name": "참좋은우리집", "source": "PDF", "note": "비센터", "address": "대구광역시 남구 중앙대로 126", "phone": "053-475-8228", "memo": "공동생활가정(그룹홈)"}, {"name": "수성구다함께돌봄센터(함장)", "source": "PDF", "note": "비센터(다함께돌봄)", "address": "", "phone": ""}, {"name": "대구중구가족센터", "source": "PDF", "note": "비센터", "address": "대구광역시 중구 남산로 53-1, 2-3층", "phone": "053-431-1230"}, {"name": "대구서구가족센터", "source": "PDF", "note": "비센터", "address": "대구광역시 서구 서대구로 330, 5-6층", "phone": "053-355-8042"}, {"name": "대구남구가족센터", "source": "PDF", "note": "비센터", "address": "대구광역시 남구 봉덕남로 99, 3층", "phone": "053-475-2324"}, {"name": "글로벌가족문화센터", "source": "PDF", "note": "비센터", "address": "", "phone": "", "memo": "대구시 공식 가족센터 아님, 2026.06.29 폐업 기록 있음"}, {"name": "다가온", "source": "PDF", "note": "비센터", "address": "대구광역시 중구 남산로 39, 2층", "phone": "053-431-3200", "memo": "중구가족센터 부속 교류·소통공간, 독립 센터 아님"}, {"name": "대구북구가족센터", "source": "PDF", "note": "비센터", "address": "대구광역시 북구 대천로 77, 5층", "phone": "053-327-2994"}, {"name": "대구서구드림스타트", "source": "PDF", "note": "비센터", "address": "", "phone": ""}, {"name": "달서아이꿈센터", "source": "PDF", "note": "비센터", "address": "대구광역시 달서구 와룡로51길 25", "phone": "053-241-2004", "memo": "지역아동센터 아님, 어린이 놀이·문화·돌봄 복합시설. 3층 아이꿈 돌봄센터가 다함께돌봄센터(053-283-2004)"}, {"name": "대구해바라기센터(아동)", "source": "PDF", "note": "비센터", "address": "대구광역시 중구 국채보상로140길 32, 2·3층", "phone": "053-421-1375", "memo": "아동·청소년 성폭력 전담센터(경북대병원 위탁). 달성 해바라기지역아동센터와 다른 곳"}, {"name": "서구 다함께돌봄센터(평리)", "source": "이미지, 본문", "note": "비센터(다함께돌봄)", "address": "", "phone": "", "memo": "주소·전화 미확인"}, {"name": "이본유치원", "source": "이미지", "note": "비센터(유치원)", "address": "대구광역시 동구 팔공로34길 27 (불로동)", "phone": "053-983-0015"}, {"name": "자용모자복지관", "source": "이미지", "note": "비센터(한부모가족복지시설)", "address": "대구광역시 달서구 달구벌대로301길 186 (용산동)", "phone": "053-564-1043"}, {"name": "대구 동구 학교밖청소년지원센터 꿈드림", "source": "이미지", "note": "비센터(학교밖청소년지원센터)", "address": "대구광역시 동구 화랑로 439", "phone": "053-963-9400", "memo": "지역아동센터 아님"}, {"name": "영생애육원", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 남구 대명로 156", "phone": "053-653-0032", "memo": "8/13 배정만, 전화 결과 없음"}, {"name": "드림나래", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 수성구 파동로51길 74", "phone": "053-765-3382", "memo": "8/13 배정만, 전화 결과 없음"}, {"name": "SOS어린이마을", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 동구 해동로 219", "phone": "053-983-3154", "memo": "8/11 불가"}, {"name": "천광원", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 북구 동북로 57", "phone": "053-382-2454", "memo": "8/13 이미 치과대학에서 연락 옴, 거절"}, {"name": "봄의집", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 수성구 들안로16길 22", "phone": "053-763-7249", "memo": "8/13 주변 보건소에서 최근 진료 시작, 연계 불가"}, {"name": "희망의집", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 북구 대불서길 5", "phone": "", "memo": "8/13 검토 후 연락 준다고 함, 답변 대기 · 전화번호 불일치로 미표기"}, {"name": "신애보육원", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 서구 북비산로33길 9-2", "phone": "053-567-0521", "memo": "8/14 이미 치과대학 연락 와서 안 됨, 거절"}, {"name": "육영학사", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 동구 신평로 57", "phone": "053-986-1009", "memo": "8/14 연계된 곳 있음, 거절"}, {"name": "애생보육원", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 동구 방촌로 69", "phone": "053-983-2895", "memo": "8/14 다니는 치과 있음, 거절"}, {"name": "호동원", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 남구 희망로5길 19", "phone": "053-471-7589", "memo": "8/14 다니는 치과 있음, 거절"}, {"name": "에덴원", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 남구 효서길 8", "phone": "053-471-1613", "memo": "8/14 다니는 치과 있음, 거절"}, {"name": "신생원", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 동구 금강로 105", "phone": "053-962-2747", "memo": "8/14 협의 후 연락 준다고 함, 답변 대기"}, {"name": "베다니농원", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 동구 율하동로28길 8", "phone": "053-962-0179", "memo": "8/14 다니는 치과 있음, 거절"}, {"name": "성림아동원", "source": "전화 연락", "note": "비센터(양육시설)", "address": "대구광역시 수성구 성동로 74-16", "phone": "053-795-5695", "memo": "8/14 공문 보내면 보겠다고 함"}, {"name": "본마을빌라모자원", "source": "전화 연락", "note": "비센터(한부모가족복지시설)", "address": "대구광역시 달서구 구마로14남길 46", "phone": "053-568-5115", "memo": "8/20 수요조사 결과 희망 세대 없어 거절"}, {"name": "금호사수 다함께돌봄센터", "source": "전화 연락", "note": "비센터(다함께돌봄)", "address": "대구광역시 북구 한강로 55 (사수동)", "phone": "053-242-4333", "memo": "10/30 전화 · 내년 봄에 연락하면 가능할 것 같다고 함"}, {"name": "중구 다함께돌봄센터 달성파크", "source": "전화 연락", "note": "비센터(다함께돌봄)", "address": "대구광역시 중구 달성로 123, 304동 지하1층 (성내3동)", "phone": "053-716-1398", "memo": "10/26, 10/30 전화 · 재연락 예정, 후속 없음"}, {"name": "동천 다함께돌봄센터", "source": "전화 연락", "note": "비센터(다함께돌봄)", "address": "대구광역시 북구 대천로 77 (동천동)", "phone": "053-325-2008", "memo": "10/26, 10/30 전화 · 재연락 예정, 후속 없음"}, {"name": "구수산 다함께돌봄센터", "source": "전화 연락", "note": "비센터(다함께돌봄)", "address": "대구광역시 북구 구암로21길 37 (읍내동)", "phone": "053-325-0335", "memo": "10/30 전화 · 확인해보고 연락 준다고 함, 답변 대기"}, {"name": "대구 남구 다함께돌봄센터", "source": "전화 연락", "note": "비센터(다함께돌봄)", "address": "대구광역시 남구 중앙대로38길 13-2 (대명2동)", "phone": "053-217-7701", "memo": "10/30 전화 · 메일로 공문 주면 맞춰본다고 함"}, {"name": "잉아터", "source": "전화 연락", "note": "비센터(한부모가족복지시설)", "address": "대구광역시 동구 동촌로25길 30-9", "phone": "053-753-1396", "memo": "8/18, 8/20 전화 · 사실상 거절"}, {"name": "서구 다함께돌봄센터(내당)", "source": "전화 연락", "note": "비센터(다함께돌봄)", "address": "대구광역시 서구 서대구로7길 36, 4층 (내당4동)", "phone": "053-522-1399", "memo": "8/20 전화 · 센터장에게 물어보고 전화 준다고 함, 답변 대기"}, {"name": "가톨릭푸름터", "source": "전화 연락", "note": "비센터(한부모가족복지시설)", "address": "대구광역시 수성구 들안로32길 96-11", "phone": "053-764-8537", "memo": "신생아만 있어 대상 없음(전화 확인)"}, {"name": "대구세계시민교육센터", "source": "전화 연락", "note": "비센터", "type": "다문화·이주 지원기관", "address": "대구광역시 북구 동북로65길 46", "phone": "053-231-3930", "memo": "대구시교육청 산하 · 전화 안 받음, 거절·종료"}, {"name": "대구교육대학교 다문화교육원", "source": "전화 연락", "note": "비센터", "type": "다문화·이주 지원기관", "address": "대구광역시 남구 중앙대로 219, 대학본부 4층 407호", "phone": "053-620-1614", "memo": "대구교육대학교 부속시설 · 초등학생 없고 대학생 위주라 안 됨"}, {"name": "계명대학교 이민다문화센터", "source": "전화 연락", "note": "비센터", "type": "다문화·이주 지원기관", "address": "대구광역시 달서구 달구벌대로 1095, 동영관 332호", "phone": "053-580-8891", "memo": "계명대학교 연구소 · 법무부 사회통합프로그램 거점 · 소아가 아니라 성인들이 많다고 함"}, {"name": "소망지역아동센터", "source": "전화 연락", "note": "비센터", "type": "그 외 기관", "address": "", "phone": "", "memo": "현재 공식 명단에 없음 · 옛 기록은 북구 노원동 · 얼마 전에 받았다고 함"}, {"name": "SOS지역아동센터", "source": "PDF", "note": "비센터", "type": "그 외 기관", "address": "", "phone": "", "memo": "대구SOS어린이마을·SOS아동보호센터 중 어느 쪽인지 미확정 · 두 곳 모두 이미 제외 목록에 있음"}];
+var VISITED = [{"name": "대구 동구 학교밖청소년지원센터 꿈드림", "when": "2026/10/2 방문 · 4명", "address": "대구광역시 동구 화랑로 439", "phone": "053-963-9400", "note": "비센터(학교밖청소년지원센터)", "memo": "지역아동센터 아님"}, {"name": "이본유치원", "when": "10/13 11:00 방문 · 200명", "address": "대구광역시 동구 팔공로34길 27 (불로동)", "phone": "053-983-0015", "note": "비센터(유치원)"}, {"name": "자용모자복지관", "when": "10/21 방문 · 아이 7명·엄마 8명", "address": "대구광역시 달서구 달구벌대로301길 186 (용산동)", "phone": "053-564-1043", "note": "비센터(한부모가족복지시설)입니다."}];
+var BANNED = [{"name": "봄의집", "address": "대구광역시 수성구 들안로16길 22", "phone": "053-763-7249", "reason": "보건소 진료 시작", "added": "2026-12-10 14:36", "cat": "보건소"}, {"name": "애생보육원", "address": "대구광역시 동구 방촌로 69", "phone": "053-983-2895", "reason": "다니는 치과 있음", "added": "2026-12-10 14:36", "cat": "치과"}, {"name": "호동원", "address": "대구광역시 남구 희망로5길 19", "phone": "053-471-7589", "reason": "다니는 치과 있음", "added": "2026-12-10 14:36", "cat": "치과"}, {"name": "에덴원", "address": "대구광역시 남구 효서길 8", "phone": "053-471-1613", "reason": "다니는 치과 있음", "added": "2026-12-10 14:36", "cat": "치과"}, {"name": "베다니농원", "address": "대구광역시 동구 율하동로28길 8", "phone": "053-962-0179", "reason": "다니는 치과 있음", "added": "2026-12-10 14:36", "cat": "치과"}, {"name": "가톨릭푸름터", "address": "대구광역시 수성구 들안로32길 96-11", "phone": "053-764-8537", "reason": "대상 없음", "added": "2026-12-12 14:46", "cat": "대상 없음"}];
+var ONHOLD = [{"name": "금호사수 다함께돌봄센터", "address": "대구광역시 북구 한강로 55 (사수동)", "phone": "053-242-4333", "cat": "내년에 연락", "reason": "내년 봄에 연락하면 가능", "memo": "10/30 전화"}];
+/* One center can sit in several lists (an excluded row that is also
+   visited, on hold or impossible). Two entries are the same center when
+   the name matches and they share a phone number, or both have none, so
+   same-name branches (한빛 남구/달성군, 햇살 서구/동구, 동심 서구/북구)
+   stay apart without a per-name exception. */
+function phones(s){ return (s||"").split("/").map(function(p){ return p.replace(/\D/g,""); }).filter(Boolean); }
+function sameCenter(a,b){
+  if(a.name!==b.name) return false;
+  var pa = phones(a.phone), pb = phones(b.phone);
+  if(!pa.length && !pb.length) return true;
+  return pa.some(function(p){ return pb.indexOf(p)>-1; });
+}
+function findSame(list,e){ for(var i=0;i<list.length;i++){ if(sameCenter(list[i],e)) return list[i]; } return null; }
+function isOnhold(e){ return !!findSame(ONHOLD,e); }
+function isVisitedExcluded(e){ return !!findSame(VISITED,e); }
+function isBanned(e){ return !!findSame(BANNED,e); }
+function isNonCenter(e){ return (e.note||"").indexOf("비센터")===0; }
+function onholdReason(e){ var h = findSame(ONHOLD,e); return h ? h.reason||"" : ""; }
+function bannedReason(e){ var b = findSame(BANNED,e); return b ? b.reason||"" : ""; }
+/* The excluded tab is every center off the calling list: the EXCLUDED
+   rows plus visited and on-hold centers that have no row there (안심,
+   and the 배정센터 on hold), so its 방문한 곳 · 보류 counts match the
+   방문 · 보류 tabs. */
+var EXC_ROWS = EXCLUDED.concat(
+  VISITED.filter(function(v){ return !findSame(EXCLUDED,v); }).map(function(v){
+    return {name:v.name, source:"방문", note:isNonCenter(v)?v.note:"", address:v.address||"", phone:v.phone||"", memo:v.memo||""};
+  }),
+  ONHOLD.filter(function(h){ return !findSame(EXCLUDED,h); }).map(function(h){
+    return {name:h.name, source:"보류", note:"", address:h.address||"", phone:h.phone||"", memo:h.memo && h.memo!==h.reason ? h.memo : ""};
+  })
+);
+var DISTRICTS = ["전체","중구","동구","서구","남구","북구","수성구","달서구","달성군"];
+/* Facility types follow Daegu City's own posting classification
+   (daegu.go.kr 여성&가족&교육, verified 2026-12-12), not the legal
+   umbrella: 아동복지법상 공동생활가정·학대피해아동쉼터도 아동복지시설
+   이지만, 대구시 홈페이지는 아동복지시설 현황(menu_id=00050130,
+   양육16·보호치료2·일시보호2·자립지원2 = 22곳, 단 보호치료
+   성바오로청소년의집이 군위군 소재라 군위 제외 21곳) /
+   공동생활가정 현황(00050131, 11곳) / 학대피해아동 쉼터 운영
+   (00050270, 여아2·남아2 = 4곳)을 별도 페이지로 나눈다. 한부모가족
+   복지시설(00050089, 9곳)과 여성폭력피해자 보호시설(00050092,
+   가정폭력3·성폭력1·이주여성쉼터2)은 여성복지 쪽 분류다. 그 뒤는
+   이용시설: 다함께돌봄센터(00938860, 명단 23곳·군위 제외 21곳),
+   청소년수련시설(청소년수련관·청소년문화의집 등; 청소년방과후아카데미는
+   이 시설을 기반으로 운영하는 사업이라 프로그램명이 아닌 시설명으로
+   분류한다), 종합사회복지관(보건복지국 소관 사회복지관 28개소;
+   방과후교실은 그 안에서 운영하는 프로그램이라 시설명으로 분류한다).
+   Order below is 구강검진 대상 적합도 순 (초등학생 정기 그룹 규모,
+   등록제·학부모 연락 가능성): 다함께돌봄센터, 청소년수련시설,
+   종합사회복지관, 가족센터, 한부모가족복지시설, 아동복지시설,
+   공동생활가정(그룹홈), then the remaining kinds. Types with no
+   candidates stay hidden (presentFacilityTypes). */
+var CHILD_WELFARE = "아동복지시설(양육·일시보호·보호치료·자립지원)";
+/* 가족센터 · 학교밖청소년지원센터 · 보건소·드림스타트 · 어린이집 ·
+   초등학교 are the further facility kinds that actually occur in this
+   list (the 가족센터 are 대구시 공식 가족센터); they sit in the same
+   scheme, after the 이용시설 above, so the candidate type tabs and
+   the facility-type badge on every card share one classification. */
+var FACILITY_TYPES = ["전체","다함께돌봄센터","청소년수련시설","종합사회복지관","가족센터","한부모가족복지시설",CHILD_WELFARE,"공동생활가정(그룹홈)","학대피해아동쉼터","가정폭력피해자 보호시설","성폭력피해자 보호시설","이주여성쉼터","학교밖청소년지원센터","청소년쉼터","다문화·이주 지원기관","한부모가족복지상담소","보건소·드림스타트","유치원","어린이집","초등학교","어린이 놀이·문화·돌봄 복합시설","성폭력피해자 통합지원시설(해바라기센터)","다문화가족 교류·소통공간","무료직업소개소(공식 가족센터 아님, 폐업 기록)","아동발달재활기관","그 외 기관"];
+/* 쉼터·보호시설 addresses are often undisclosed, so a card of one of
+   these types carries that as a memo (see renderCand). */
+var SENSITIVE_TYPES = ["학대피해아동쉼터","가정폭력피해자 보호시설","성폭력피해자 보호시설","이주여성쉼터"];
+var SENSITIVE_NOTE = "민감 시설 — 주소가 비공개일 수 있어요. 연락·방문 전에 시설에 먼저 확인하세요.";
+function sensitiveNote(c){ return SENSITIVE_TYPES.indexOf(candType(c))>-1 ? SENSITIVE_NOTE : ""; }
+/* A candidate's facility type: an explicit type/facility/category field
+   wins; otherwise it is read from the name and notes, so candidates
+   added without a type field still land in the right chip. Types are
+   facility names, not program names: a 청소년수련관·청소년문화의집
+   (청소년수련시설) is 청소년수련시설 even though the program run there
+   is 청소년방과후아카데미, and a 종합사회복지관 is 종합사회복지관 even
+   though the program run there is a 방과후교실. The older labels map
+   onto this scheme too — 양육시설·보육원 (and 아동양육시설) are
+   아동복지시설, 그룹홈·공동생활가정 (and the older 아동 그룹홈 label)
+   are 공동생활가정(그룹홈), the older program label 청소년방과후아카데미
+   is 청소년수련시설, and the older 복지관 방과후교실 /
+   종합사회복지관 방과후교실 labels are 종합사회복지관.
+   Anything unrecognized gets no facility-type badge. */
+/* Facilities whose name or memo would pull them into a type they are
+   not, so the badge names what each one actually is: 달서아이꿈센터
+   is a 어린이 놀이·문화·돌봄 복합시설 (the 다함께돌봄센터 is only
+   its 3층 돌봄센터), 대구해바라기센터(아동) is a 성폭력피해자
+   통합지원시설(해바라기센터), not a 성폭력피해자 보호시설, 다가온
+   is a 다문화가족 교류·소통공간 (a 가족센터 부속 공간) rather than
+   a 가족센터 itself, and 글로벌가족문화센터 is a 무료직업소개소,
+   not a 대구시 공식 가족센터. Without this, their names and memos
+   would pull them into the 다함께돌봄센터 · 성폭력피해자 보호시설 ·
+   가족센터 types. */
+var FACILITY_EXCEPTIONS = {"달서아이꿈센터":"어린이 놀이·문화·돌봄 복합시설","대구해바라기센터(아동)":"성폭력피해자 통합지원시설(해바라기센터)","다가온":"다문화가족 교류·소통공간","글로벌가족문화센터":"무료직업소개소(공식 가족센터 아님, 폐업 기록)"};
+function candType(c){
+  var t = c.type || c.facilityType || c.facility || c.category || "";
+  if(FACILITY_TYPES.indexOf(t)>0) return t;
+  if(FACILITY_EXCEPTIONS[c.name]) return FACILITY_EXCEPTIONS[c.name];
+  /* Name and note classify first; the memo is only a fallback, since a
+     memo can mention another facility (봄의집's memo names the 보건소
+     that started seeing its children — 봄의집 itself is a 양육시설). */
+  function matchType(s){
+    if(/학교밖청소년지원센터/.test(s)) return "학교밖청소년지원센터";
+    if(/보건소|드림스타트/.test(s)) return "보건소·드림스타트";
+    if(/다함께돌봄/.test(s)) return "다함께돌봄센터";
+    if(/학대피해아동쉼터|아동학대.*쉼터|학대피해.*쉼터/.test(s)) return "학대피해아동쉼터";
+    if(/가정폭력/.test(s)) return "가정폭력피해자 보호시설";
+    if(/성폭력/.test(s)) return "성폭력피해자 보호시설";
+    if(/이주여성/.test(s)) return "이주여성쉼터";
+    if(/그룹홈|공동생활가정/.test(s)) return "공동생활가정(그룹홈)";
+    if(/한부모|모자원|모자복지/.test(s)) return "한부모가족복지시설";
+    if(/청소년수련시설|청소년수련관|청소년문화의집|수련관|문화의집|방과후아카데미/.test(s)) return "청소년수련시설";
+    if(/가족센터/.test(s)) return "가족센터";
+    if(/유치원/.test(s)) return "유치원";
+    if(/어린이집/.test(s)) return "어린이집";
+    if(/초등학교/.test(s)) return "초등학교";
+    if(/아동복지시설|입소시설|양육시설|보육원|애육원|아동양육|일시보호|보호치료|자립지원/.test(s)) return CHILD_WELFARE;
+    if(/종합사회복지관|사회복지관|복지관/.test(s)) return "종합사회복지관";
+    return "";
+  }
+  return matchType(t+" "+c.name+" "+(c.note||""))
+    || matchType((c.memo||"")+" "+(c.formal||""))
+    || "";
+}
+/* The badge text for a facility type: the same classification as the
+   candidate type tabs, shortened where the tab label is an umbrella —
+   아동복지시설(양육·일시보호·보호치료·자립지원) shows as
+   아동복지시설(양육) / (일시보호) / … when the row's note or memo
+   names the subtype, and plain 아동복지시설 when it does not. */
+function facilityLabel(c){
+  var t = candType(c);
+  if(t!==CHILD_WELFARE) return t;
+  var s = (c.note||"")+" "+(c.memo||"");
+  if(/일시보호/.test(s)) return "아동복지시설(일시보호)";
+  if(/보호치료/.test(s)) return "아동복지시설(보호치료)";
+  if(/자립지원/.test(s)) return "아동복지시설(자립지원)";
+  if(/양육/.test(s)) return "아동복지시설(양육)";
+  return "아동복지시설";
+}
+var BADGE_GAP = '<span class="badge-gap"> </span>';
+function facilityBadge(c, cls){
+  var label = facilityLabel(c);
+  return label ? (cls==="badge" ? BADGE_GAP : "")+'<span class="'+cls+' non">'+esc(label)+"</span>" : "";
+}
+/* Facility type tabs are dynamic: only types actually present among
+   the candidates get a tab, in FACILITY_TYPES order, so a type with no
+   candidates (e.g. 학대피해아동쉼터 · 가정폭력피해자 보호시설 ·
+   성폭력피해자 보호시설 while none are candidates) shows no tab at
+   all, and its tab appears on its own once such a candidate is
+   added. With no candidates the row is empty — not even 전체. */
+function presentFacilityTypes(){
+  if(!CANDIDATES.length) return [];
+  return FACILITY_TYPES.filter(function(c){
+    return c==="전체" || CANDIDATES.some(function(x){ return candType(x)===c; });
+  });
+}
+var SOURCES = ["전체","다른 조 공식배정","다른 조 방문","전화 연락","직접 제외","방문한 곳","보류","불가능"];
+/* A row's source category. Visited, on-hold and impossible rows carry
+   their own status badge instead, so they get none here. */
+function excCategory(e){
+  if(isVisitedExcluded(e)||isOnhold(e)||isBanned(e)) return "";
+  if((e.note||"").indexOf("다른 조 배정")>-1) return "다른 조 공식배정";
+  if(e.source==="전화 연락") return "전화 연락";
+  return e.source==="PDF" ? "다른 조 공식배정" : "다른 조 방문";
+}
+/* One test per excluded-tab chip, used for both the chip count and the
+   filter, so the two cannot disagree. */
+function excMatches(e,src){
+  if(src==="전체") return true;
+  if(src==="방문한 곳") return isVisitedExcluded(e);
+  if(src==="보류") return isOnhold(e);
+  if(src==="불가능") return isBanned(e);
+  if(src==="비센터") return isNonCenter(e);
+  return excCategory(e)===src;
+}
+/* A phone number shared by two differently named centers means one of
+   them is wrong; the card says so before the call. */
+var PHONE_LISTS = [["후보",CANDIDATES],["불가능",BANNED],["방문",VISITED],["보류",ONHOLD],["제외 목록",EXCLUDED]];
+function phoneClash(e){
+  var mine = phones(e.phone), hits = [];
+  if(!mine.length) return "";
+  PHONE_LISTS.forEach(function(pl){
+    pl[1].forEach(function(o){
+      if(o.name===e.name) return;
+      if(!phones(o.phone).some(function(p){ return mine.indexOf(p)>-1; })) return;
+      var s = pl[0]+" "+o.name;
+      if(hits.indexOf(s)<0) hits.push(s);
+    });
+  });
+  return hits.length ? "같은 번호: "+hits.join(", ")+" — 번호 확인 필요" : "";
+}
+var view = "cand", facility = "전체", district = "전체", source = "전체", visitmonth = "전체", visitorder = "최근순", holdfilter = "전체", updmonth = "전체", updorder = "최근순";
+var q = document.getElementById("q"), chipsCandType = document.getElementById("chips-cand-type"), chipsCand = document.getElementById("chips-cand"), chipsExc = document.getElementById("chips-exc");
+
+function esc(s){return s.replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return s.replace(/[\s-]/g,"").toLowerCase()}
+var PHONE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
+
+function callBtn(c){
+  /* The dialed number is the first full number in the string, so a
+     trailing range (053-661-1331~3) or extension (053-761-9400(내선4))
+     is shown on the button but not dialed. */
+  var m = (c.phone||"").match(/0\d{1,2}-\d{3,4}-\d{4}/);
+  return c.phone
+    ? '<a class="btn call" href="tel:'+(m ? m[0].replace(/-/g,"") : c.phone.split(/[~\/]/)[0].replace(/\D/g,""))+'" aria-label="전화 '+esc(c.phone)+'">'+PHONE_ICON+esc(c.phone)+"</a>"
+    : '<span class="btn disabled">전화 미확인</span>';
+}
+function copyBtn(c){
+  return c.address
+    ? '<button class="btn" data-copy="'+esc(c.address)+'">주소 복사</button>'
+    : '<span class="btn disabled">주소 미확인</span>';
+}
+function flagLines(notes){
+  return notes.filter(Boolean).map(function(t){ return '<p class="flag">'+esc(t)+"</p>"; }).join("");
+}
+
+/* Address copy: one delegated handler for every [data-copy] button. The
+   toast reports the real result: the Clipboard API first, then the older
+   execCommand path (in-app browsers often block the first); when both
+   fail it says so instead of claiming success. One timer, reset on each
+   press, so a quick second press keeps its own toast up. */
+var toastTimer = 0;
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+}
+function legacyCopy(text){
+  var prev = document.activeElement, ta = document.createElement("textarea"), ok = false;
+  ta.value = text;
+  ta.setAttribute("readonly","");
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  try { ok = document.execCommand("copy"); } catch(err) { ok = false; }
+  document.body.removeChild(ta);
+  if(prev && prev.focus) prev.focus();
+  return ok;
+}
+function copyText(text){
+  var done = function(ok){ showToast(ok ? "주소를 복사했어요" : "복사하지 못했어요"); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(legacyCopy(text)); });
+  } else {
+    done(legacyCopy(text));
+  }
+}
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest ? ev.target.closest("[data-copy]") : null;
+  if(b) copyText(b.dataset.copy);
+});
+
+/* Month chips and headings use a YYYYMM key, so a new January sorts after
+   December; the year shows in the label only when the list spans two. */
+function monthKeys(list, partsFn, order){
+  var keys = [];
+  list.forEach(function(c){ var k = partsFn(c).ym; if(k && keys.indexOf(k)<0) keys.push(k); });
+  keys.sort(function(a,b){ return order==="최근순" ? b-a : a-b; });
+  return keys;
+}
+function multiYear(keys){ for(var i=1;i<keys.length;i++){ if(Math.floor(keys[i]/100)!==Math.floor(keys[0]/100)) return true; } return false; }
+function ymLabel(ym, multi){ return (multi ? Math.floor(ym/100)+"년 " : "") + (ym%100) + "월"; }
+function orderChips(attr, active){
+  return '<span class="sep" aria-hidden="true"></span>'
+    + ["최근순","오래된순"].map(function(o){
+      return '<button class="chip" '+attr+'="'+esc(o)+'" aria-pressed="'+(o===active)+'">'+esc(o)+"</button>";
+    }).join("");
+}
+
+function renderChips(){
+  /* Classifiers sit below the toolbar underline (under the search
+     field), inside each view after its count — same layout as the
+     recent-updates / visited / on-hold tabs. The candidate tab stacks
+     two rows: facility type text tabs first (sideways-scrolling, blue
+     underline on the selected type), then district chips, and the
+     district counts count only the selected facility type, so picking
+     a type narrows the district row before a district is picked. */
+  if(view!=="cand") chipsCandType.innerHTML = "";
+  var chips = view==="exc" ? chipsExc : chipsCand;
+  (view==="exc" ? chipsCand : chipsExc).innerHTML = "";
+  if(view!=="cand" && view!=="exc"){ chipsCand.innerHTML=""; chipsExc.innerHTML=""; return; }
+  if(view==="cand"){
+    var types = presentFacilityTypes();
+    if(types.indexOf(facility)<0) facility = "전체";
+    chipsCandType.hidden = !types.length;
+    /* The type row scrolls sideways; re-rendering replaces its buttons,
+       so keep the scroll position and pull the selected tab back into
+       view if it fell outside, instead of jumping to the start. */
+    var typeScroll = chipsCandType.scrollLeft;
+    chipsCandType.innerHTML = types.map(function(c){
+      var n = c==="전체" ? "" : '<span class="type-tab-count">'+CANDIDATES.filter(function(x){return candType(x)===c}).length+"</span>";
+      /* Type tab shows plain 아동복지시설; the subtype parenthesis
+         (양육·일시보호·…) stays only on the card badge. */
+      var label = c===CHILD_WELFARE ? "아동복지시설" : c;
+      return '<button class="type-tab" data-v="'+esc(c)+'" aria-pressed="'+(c===facility)+'">'+esc(label)+n+"</button>";
+    }).join("");
+    Array.prototype.forEach.call(chipsCandType.children,function(b){
+      b.onclick=function(){ facility=b.dataset.v; render(); };
+    });
+    chipsCandType.scrollLeft = typeScroll;
+    var selType = chipsCandType.querySelector('[aria-pressed="true"]');
+    if(selType){
+      var selL = selType.offsetLeft, selR = selL + selType.offsetWidth;
+      var viewL = chipsCandType.scrollLeft, viewR = viewL + chipsCandType.clientWidth;
+      if(selL < viewL) chipsCandType.scrollLeft = Math.max(0, selL - 8);
+      else if(selR > viewR) chipsCandType.scrollLeft = selR - chipsCandType.clientWidth + 8;
+    }
+  }
+  chips.className = "chips" + (view==="exc" ? " exc" : "");
+  var list = view==="cand" ? DISTRICTS : SOURCES;
+  var active = view==="cand" ? district : source;
+  chips.innerHTML = list.map(function(c){
+    var n = "";
+    if(view==="cand" && c!=="전체") n = " " + CANDIDATES.filter(function(x){
+      return x.district===c && (facility==="전체" || candType(x)===facility);
+    }).length;
+    if(view==="exc" && c!=="전체") n = " " + EXC_ROWS.filter(function(x){return excMatches(x,c)}).length;
+    return '<button class="chip" data-v="'+esc(c)+'" aria-pressed="'+(c===active)+'">'+esc(c)+n+"</button>";
+  }).join("");
+  Array.prototype.forEach.call(chips.children,function(b){
+    b.onclick=function(){ if(view==="cand") district=b.dataset.v; else source=b.dataset.v; render(); };
+  });
+}
+
+function renderCand(){
+  var needle = norm(q.value.trim());
+  var rows = CANDIDATES.filter(function(c){
+    if(facility!=="전체" && candType(c)!==facility) return false;
+    if(district!=="전체" && c.district!==district) return false;
+    if(!needle) return true;
+    return norm(c.name+" "+candType(c)+" "+facilityLabel(c)+" "+sensitiveNote(c)+" "+c.district+" "+c.address+" "+c.phone+" "+(c.memo||"")+" "+(c.flag||"")).indexOf(needle)>-1;
+  });
+  document.getElementById("cand-count").textContent = rows.length+"곳";
+  document.getElementById("cand-empty").hidden = rows.length>0;
+  document.getElementById("cand-grid").innerHTML = rows.map(function(c){
+    /* A sensitive-type card (쉼터·보호시설) shows the undisclosed-address
+       note as a memo, ahead of any memo of its own. */
+    var memo = [sensitiveNote(c), c.memo||""].filter(Boolean).map(function(t){ return esc(t).replace(/\n/g,"<br>"); }).join("<br>");
+    return '<article class="card"><h3>'+esc(c.name)+facilityBadge(c,"badge")+"</h3>"
+      + '<p class="addr">'+(c.address?esc(c.address):"주소 미확인")+"</p>"
+      + flagLines([c.flag && c.flag!==c.memo ? c.flag : "", phoneClash(c)])
+      + (memo?'<div class="memo">'+memo+"</div>":"")
+      + '<div class="actions">'+callBtn(c)+copyBtn(c)+"</div></article>";
+  }).join("");
+}
+
+function renderG5(){
+  var needle = norm(q.value.trim());
+  var rows = GROUP5.filter(function(c){
+    if(!needle) return true;
+    var hold = findSame(ONHOLD,c);
+    return norm(c.name+" "+facilityLabel(c)+" "+c.formal+" "+c.address+" "+c.phone+" "+c.memo+(hold?" 보류 "+hold.cat+" "+hold.reason:"")).indexOf(needle)>-1;
+  });
+  document.getElementById("g5-count").textContent = rows.length+"곳";
+  document.getElementById("g5-empty").hidden = rows.length>0;
+  document.getElementById("g5-grid").innerHTML = rows.map(function(c){
+    var hold = findSame(ONHOLD,c);
+    return '<article class="card g5"><h3>'+esc(c.name)+BADGE_GAP+'<span class="badge g5">배정센터 · 5조</span>'+facilityBadge(c,"badge")+(hold?BADGE_GAP+'<span class="badge hold">보류 · '+esc(hold.cat)+"</span>":"")+"</h3>"
+      + '<p class="addr">'+(c.address?esc(c.address):"주소 미확인")+"</p>"
+      + (c.formal?'<p class="addr">'+esc(c.formal)+"</p>":"")
+      + flagLines([phoneClash(c)])
+      + '<div class="memo">'+esc(hold ? "보류 · "+hold.reason+(c.memo && c.memo!==hold.reason ? " · "+c.memo : "") : c.memo)+"</div>"
+      + '<div class="actions">'+callBtn(c)+copyBtn(c)+"</div></article>";
+  }).join("");
+}
+
+/* 방문 when strings ("10/14 15:30 방문 · 23명") carry no year. VISITED is
+   kept in visit order, so the year starts at VISIT_START_YEAR and steps
+   up whenever the month goes backwards (12/… then 1/…); a when written
+   as "2027/1/15 방문" sets the year explicitly. */
+var VISIT_START_YEAR = 2026;
+var VISIT_RE = /^(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}:\d{2}))?\s*방문(\s*완료)?\s*(?:·\s*(.*))?$/;
+var VISIT_YEARS = (function(){
+  var y = VISIT_START_YEAR, prev = 0;
+  return VISITED.map(function(c){
+    var m = VISIT_RE.exec(c.when||"");
+    if(!m) return y;
+    var mo = +m[2];
+    if(m[1]) y = +m[1]; else if(prev && mo<prev) y++;
+    prev = mo;
+    return y;
+  });
+})();
+function visitParts(c){
+  var m = VISIT_RE.exec(c.when||"");
+  if(!m) return {year:0, month:0, day:0, ym:0, time:"", detail:c.when||"", key:0};
+  var year = VISIT_YEARS[VISITED.indexOf(c)] || VISIT_START_YEAR, month = +m[2], day = +m[3], mins = 0;
+  if(m[4]){ var t=m[4].split(":"); mins=(+t[0])*60+(+t[1]); }
+  var ym = year*100+month;
+  return {year:year, month:month, day:day, ym:ym, time:m[4]||"", detail:m[6]||(m[5]?"방문 완료":""), key:(ym*100+day)*1440+mins};
+}
+function renderVisit(){
+  var keys = monthKeys(VISITED, visitParts, visitorder), multi = multiYear(keys);
+  document.getElementById("visit-summary").innerHTML =
+    [{k:"전체", label:"전체", n:VISITED.length}].concat(keys.map(function(k){
+      return {k:String(k), label:ymLabel(k,multi), n:VISITED.filter(function(x){return visitParts(x).ym===k}).length};
+    })).map(function(c){
+      return '<button class="chip" data-visit-month="'+esc(c.k)+'" aria-pressed="'+(c.k===visitmonth)+'">'+esc(c.label)+" "+c.n+"</button>";
+    }).join("")
+    + orderChips("data-visit-order", visitorder);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-visit-month]"),function(b){
+    b.onclick=function(){ visitmonth=b.dataset.visitMonth; renderVisit(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-visit-order]"),function(b){
+    b.onclick=function(){ visitorder=b.dataset.visitOrder; renderVisit(); };
+  });
+  var needle = norm(q.value.trim());
+  var rows = VISITED.filter(function(c){
+    if(visitmonth!=="전체" && String(visitParts(c).ym)!==visitmonth) return false;
+    if(!needle) return true;
+    return norm(c.name+" "+facilityLabel(c)+" "+c.when+" "+c.address+" "+c.phone+" "+(c.memo||"")+(isBanned(c)?" 불가능":"")).indexOf(needle)>-1;
+  }).slice().sort(function(a,b){
+    var d = visitParts(a).key - visitParts(b).key;
+    return visitorder==="최근순" ? -d : d;
+  });
+  document.getElementById("visit-count").textContent = rows.length+"곳"+(visitmonth!=="전체"?" · "+ymLabel(+visitmonth,multi):"")+" · "+visitorder;
+  document.getElementById("visit-empty").hidden = rows.length>0;
+  var lastYm = 0;
+  document.getElementById("visit-log").innerHTML = rows.map(function(c){
+    var v = visitParts(c), head = "", banned = isBanned(c);
+    if(v.ym && v.ym!==lastYm){ head = '<div class="visit-month">'+ymLabel(v.ym,multi)+"</div>"; lastYm = v.ym; }
+    return head + '<div class="visit-row"><div class="visit-when"><b>'+(v.month?v.month+"/"+v.day:"")+"</b>"+(v.time?"<span>"+esc(v.time)+"</span>":"")+"</div>"
+      + '<article class="visit-card'+(banned?" ban":"")+'"><h3>'+esc(c.name)
+      + (v.detail?BADGE_GAP+'<span class="visit-detail">'+esc(v.detail)+"</span>":"")
+      + facilityBadge(c,"badge")
+      + (banned?BADGE_GAP+'<span class="badge ban">불가능</span>':"")+"</h3>"
+      + '<p class="visit-meta">'+(c.address?esc(c.address):"주소 미확인")+"</p>"
+      + flagLines([phoneClash(c)])
+      + (c.memo?'<p class="visit-note">'+esc(c.memo)+"</p>":"")
+      + '<div class="visit-actions">'+callBtn(c)+copyBtn(c)+"</div></article></div>";
+  }).join("");
+}
+function renderHold(){
+  var cats = ["전체","내년에 연락"];
+  document.getElementById("hold-summary").innerHTML = cats.map(function(c){
+    var n = c==="전체" ? ONHOLD.length : ONHOLD.filter(function(x){return x.cat===c}).length;
+    return '<button class="chip" data-hold-cat="'+esc(c)+'" aria-pressed="'+(c===holdfilter)+'">'+esc(c)+" "+n+"</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-hold-cat]"),function(b){
+    b.onclick=function(){ holdfilter=b.dataset.holdCat; renderHold(); };
+  });
+  var needle = norm(q.value.trim());
+  var rows = ONHOLD.filter(function(c){
+    if(holdfilter!=="전체" && c.cat!==holdfilter) return false;
+    if(!needle) return true;
+    return norm(c.name+" "+facilityLabel(c)+" 보류 "+c.cat+" "+c.reason+" "+c.address+" "+c.phone+" "+c.memo).indexOf(needle)>-1;
+  });
+  document.getElementById("hold-count").textContent = rows.length+"곳";
+  document.getElementById("hold-empty").hidden = rows.length>0;
+  document.getElementById("hold-grid").innerHTML = rows.map(function(c){
+    return '<article class="card hold"><h3>'+esc(c.name)+BADGE_GAP+'<span class="badge hold">보류 · '+esc(c.cat)+"</span>"+facilityBadge(c,"badge")+"</h3>"
+      + '<p class="addr">'+(c.address?esc(c.address):"주소 미확인")+"</p>"
+      + flagLines([phoneClash(c)])
+      + '<div class="memo">'+esc(c.reason)+(c.memo && c.memo!==c.reason ? " · "+esc(c.memo) : "")+"</div>"
+      + '<div class="actions">'+callBtn(c)+copyBtn(c)+"</div></article>";
+  }).join("");
+}
+function renderExc(){
+  var needle = norm(q.value.trim());
+  var rows = EXC_ROWS.filter(function(e){
+    if(!excMatches(e,source)) return false;
+    if(!needle) return true;
+    return norm(e.name+" "+facilityLabel(e)+" "+excCategory(e)+" "+e.note+" "+(e.memo||"")+" "+e.address+" "+e.phone+(isVisitedExcluded(e)?" 방문한곳 직접찾아서간곳":"")+(isOnhold(e)?" 보류 "+onholdReason(e):"")+(isBanned(e)?" 불가능 "+bannedReason(e):"")).indexOf(needle)>-1;
+  });
+  document.getElementById("exc-count").textContent = rows.length+"건";
+  document.getElementById("exc-empty").hidden = rows.length>0;
+  document.getElementById("exc-list").innerHTML = rows.map(function(e){
+    var cat = excCategory(e), clash = phoneClash(e);
+    return '<div class="exrow"><b>'+esc(e.name)+"</b>"+(cat?'<span class="src">'+esc(cat)+"</span>":"")
+      + (isVisitedExcluded(e)?'<span class="src visit">방문한 곳</span>':"")
+      + (isOnhold(e)?'<span class="src hold">보류</span>':"")
+      + (isBanned(e)?'<span class="src ban">불가능</span>':"")
+      + facilityBadge(e,"src")
+      + (onholdReason(e)?'<span class="note">이유: '+esc(onholdReason(e))+"</span>":"")
+      + (bannedReason(e)?'<span class="note">이유: '+esc(bannedReason(e))+"</span>":"")
+      + ((e.address||e.phone)?'<span class="exmeta">'+esc([e.address,e.phone].filter(Boolean).join(" · "))+"</span>":"")
+      + (e.memo?'<span class="exmeta">사유: '+esc(e.memo)+"</span>":"")
+      + (clash?'<span class="exmeta flag">'+esc(clash)+"</span>":"")
+      + "</div>";
+  }).join("");
+}
+
+var UPDATES = [];
+function updParts(c){
+  var p = (c.date||"").split("-"), y = +p[0]||0, m = +p[1]||0, d = +p[2]||0;
+  return {year:y, month:m, day:d, ym:y*100+m, key:y*10000+m*100+d};
+}
+/* One center changed twice on the same date is a single update item:
+   entries sharing a date and center name merge into one card carrying
+   every result (and reason), so counts count centers, not entries. */
+function mergedUpdates(){
+  var out = [], byKey = {};
+  UPDATES.forEach(function(c){
+    var key = c.date+"\n"+c.name, m = byKey[key];
+    if(!m){ m = byKey[key] = {date:c.date, name:c.name, items:[]}; out.push(m); }
+    var dup = m.items.some(function(it){ return it.result===c.result && it.reason===c.reason; });
+    if(!dup) m.items.push({result:c.result, reason:c.reason});
+  });
+  return out;
+}
+function updTone(result){
+  return /다른조|다른 조|불가능|전화 연락|직접 제외|제외/.test(result) ? " ban"
+    : result==="보류" ? " hold"
+    : /방문/.test(result) ? " visit"
+    : /배정/.test(result) ? " g5"
+    : result==="비센터" ? " non" : "";
+}
+/* The 업데이트 tab count is only today's changed centers (merged),
+   not the whole log: it recounts from the viewer's local date on load
+   and whenever the update tab renders, so it rolls over to 0건 the
+   next day. */
+function renderUpdTabCount(){
+  var now = new Date(), key = now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+  var n = mergedUpdates().filter(function(c){ return updParts(c).key===key; }).length;
+  document.getElementById("tab-upd-count").textContent = n+"건";
+}
+/* Every tab count comes from the data it labels, so editing a list
+   cannot leave a stale number in the tab row. */
+function renderTabCounts(){
+  document.getElementById("tab-cand-count").textContent = CANDIDATES.length+"곳";
+  document.getElementById("tab-g5-count").textContent = GROUP5.length+"곳";
+  document.getElementById("tab-visit-count").textContent = VISITED.length+"곳";
+  document.getElementById("tab-hold-count").textContent = ONHOLD.length+"곳";
+  document.getElementById("tab-exc-count").textContent = EXC_ROWS.length+"건";
+  renderUpdTabCount();
+}
+renderTabCounts();
+function renderUpd(){
+  renderUpdTabCount();
+  var all = mergedUpdates();
+  var keys = monthKeys(all, updParts, updorder), multi = multiYear(keys);
+  document.getElementById("upd-summary").innerHTML =
+    [{k:"전체", label:"전체", n:all.length}].concat(keys.map(function(k){
+      return {k:String(k), label:ymLabel(k,multi), n:all.filter(function(x){return updParts(x).ym===k}).length};
+    })).map(function(c){
+      return '<button class="chip" data-upd-month="'+esc(c.k)+'" aria-pressed="'+(c.k===updmonth)+'">'+esc(c.label)+" "+c.n+"</button>";
+    }).join("")
+    + orderChips("data-upd-order", updorder);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-upd-month]"),function(b){
+    b.onclick=function(){ updmonth=b.dataset.updMonth; renderUpd(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-upd-order]"),function(b){
+    b.onclick=function(){ updorder=b.dataset.updOrder; renderUpd(); };
+  });
+  var needle = norm(q.value.trim());
+  var rows = all.filter(function(c){
+    if(updmonth!=="전체" && String(updParts(c).ym)!==updmonth) return false;
+    if(!needle) return true;
+    var v = updParts(c);
+    var hay = c.date+" "+v.month+"/"+v.day+" "+v.month+"월 "+v.day+"일 "+c.name+" "
+      + c.items.map(function(it){ return it.result+" "+it.reason; }).join(" ");
+    return norm(hay).indexOf(needle)>-1;
+  }).slice().sort(function(a,b){
+    var d = updParts(a).key - updParts(b).key;
+    return updorder==="최근순" ? -d : d;
+  });
+  document.getElementById("upd-count").textContent = rows.length+"건"+(updmonth!=="전체"?" · "+ymLabel(+updmonth,multi):"")+" · "+updorder;
+  document.getElementById("upd-empty").hidden = rows.length>0;
+  /* Left date column: the date shows only beside the first card of
+     each date; the same date's other rows leave the column blank. */
+  var lastKey = 0;
+  document.getElementById("upd-log").innerHTML = rows.map(function(c){
+    var v = updParts(c), when = "";
+    if(v.key && v.key!==lastKey){
+      when = v.month+"/"+v.day;
+      lastKey = v.key;
+    }
+    var badges = c.items.map(function(it){
+      return '<span class="upd-detail'+updTone(it.result)+'">'+esc(it.result)+"</span>";
+    }).join('<span class="upd-sep" aria-hidden="true">·</span>');
+    var reasons = [];
+    c.items.forEach(function(it){ if(it.reason && reasons.indexOf(it.reason)<0) reasons.push(it.reason); });
+    return '<div class="upd-row"><div class="upd-when">'+(when?"<b>"+when+"</b>":"")+"</div>"
+      + '<article class="upd-card"><h3>'+esc(c.name)+badges+"</h3>"
+      + reasons.map(function(r){ return '<p class="upd-note">'+esc(r)+"</p>"; }).join("")
+      + "</article></div>";
+  }).join("");
+}
+function render(){ renderChips(); if(view==="cand") renderCand(); else if(view==="g5") renderG5(); else if(view==="visit") renderVisit(); else if(view==="hold") renderHold(); else if(view==="upd") renderUpd(); else renderExc(); }
+var TAB_ORDER = ["cand","g5","visit","hold","exc","upd"];
+function setView(v){
+  view = v;
+  TAB_ORDER.forEach(function(t){
+    var tab = document.getElementById("tab-"+t), on = t===v;
+    tab.setAttribute("aria-selected", on);
+    tab.tabIndex = on ? 0 : -1;
+    document.getElementById("view-"+t).hidden = !on;
+  });
+  render();
+}
+TAB_ORDER.forEach(function(t){ document.getElementById("tab-"+t).onclick = function(){ setView(t); }; });
+/* Tab keys: only the selected tab is in the Tab order; the arrow keys move
+   to the next or previous tab (wrapping) and select it, Home/End jump to
+   the first or last. */
+document.querySelector(".tabs").addEventListener("keydown", function(ev){
+  var i = TAB_ORDER.indexOf((document.activeElement.id||"").replace("tab-","")), n = TAB_ORDER.length, next = -1;
+  if(i<0) return;
+  if(ev.key==="ArrowRight") next = (i+1)%n;
+  else if(ev.key==="ArrowLeft") next = (i-1+n)%n;
+  else if(ev.key==="Home") next = 0;
+  else if(ev.key==="End") next = n-1;
+  if(next<0) return;
+  ev.preventDefault();
+  setView(TAB_ORDER[next]);
+  document.getElementById("tab-"+TAB_ORDER[next]).focus();
+});
+q.addEventListener("input",render);
+render();
+
+/* Continuous-corner clip paths (see the --corner tokens in the stylesheet).
+   Safari has no corner-shape yet, so the curve is drawn per element size with
+   clip-path: path(), which iOS Safari has supported since 13. The fill is
+   painted by an ::after layer inset by the hairline width and clipped to
+   the same curve shrunk by that width, over a ::before silhouette in the
+   edge color, so the hairline follows the corner at an even thickness. */
+(function(){
+  if(!window.ResizeObserver || !window.MutationObserver) return;
+  if(window.CSS && CSS.supports && !CSS.supports('clip-path','path("M0 0H2V2H0Z")')) return;
+  var SEL = ".tab,.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note";
+  if(q.parentNode && !q.parentNode.classList.contains("search-wrap")){
+    var wrap = document.createElement("div");
+    wrap.className = "search-wrap";
+    q.parentNode.insertBefore(wrap, q);
+    wrap.appendChild(q);
+  }
+  function cornerPath(w, h, a){
+    a = Math.min(a, w/2, h/2);
+    var seg = 18, pts = [];
+    function pt(x, y){ pts.push((Math.round(x*10)/10) + " " + (Math.round(y*10)/10)); }
+    function corner(cx, cy, from){
+      for(var i = 1; i <= seg; i++){
+        var t = from + (Math.PI/2) * (i/seg), c = Math.cos(t), s = Math.sin(t);
+        pt(cx + a * Math.pow(Math.abs(c), 0.58) * (c < 0 ? -1 : 1),
+           cy + a * Math.pow(Math.abs(s), 0.58) * (s < 0 ? -1 : 1));
+      }
+    }
+    pt(a, 0); pt(w-a, 0);
+    corner(w-a, a, -Math.PI/2);
+    pt(w, h-a);
+    corner(w-a, h-a, 0);
+    pt(a, h);
+    corner(a, h-a, Math.PI/2);
+    pt(0, a);
+    corner(a, a, Math.PI);
+    return "M" + pts.join("L") + "Z";
+  }
+  function apply(el){
+    var w = el.offsetWidth, h = el.offsetHeight;
+    if(!w || !h) return;
+    var cs = getComputedStyle(el);
+    var a = parseFloat(cs.getPropertyValue("--corner"));
+    if(!a) return;
+    var e = parseFloat(cs.getPropertyValue("--edge-w")) || 1;
+    var key = w + "x" + h + "x" + a + "x" + e;
+    if(el.__cornerKey === key) return;
+    el.__cornerKey = key;
+    el.style.setProperty("--clip", 'path("' + cornerPath(w, h, a) + '")');
+    el.style.setProperty("--clip-in", 'path("' + cornerPath(w - 2*e, h - 2*e, Math.max(a - e, 2)) + '")');
+    el.classList.add("smooth");
+  }
+  var ro = new ResizeObserver(function(entries){
+    entries.forEach(function(e){ apply(e.target); });
+  });
+  function collect(node, fn){
+    if(!node || node.nodeType !== 1) return;
+    if(node.matches && node.matches(SEL)) fn(node);
+    if(node.querySelectorAll) Array.prototype.forEach.call(node.querySelectorAll(SEL), fn);
+  }
+  function observe(node){ collect(node, function(el){ ro.observe(el); }); }
+  observe(document.body);
+  var mo = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      Array.prototype.forEach.call(m.removedNodes, function(n){
+        collect(n, function(el){ ro.unobserve(el); });
+      });
+      Array.prototype.forEach.call(m.addedNodes, observe);
+    });
+  });
+  mo.observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+</body>
+</html>

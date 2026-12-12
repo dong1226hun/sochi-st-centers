@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>소치ST 아동센터 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f8;--surface:#fff;--ink:#23242a;--muted:#63646e;--line:#e5e5ea;--line-strong:#c9c9d2;--chip:#efeff2;--chip-bg:#fff;--chip-bg-hover:#f0f0f3;--chip-ink:#3f4048;--chip-on-bg:#d9d9e0;--chip-on-ink:#23242a;--shadow:0 1px 2px rgba(35,36,42,.05);--card-shadow:0 1px 3px rgba(35,36,42,.06),0 8px 20px rgba(35,36,42,.05);--card-shadow-hover:0 2px 4px rgba(35,36,42,.08),0 10px 24px rgba(35,36,42,.07);--accent:#2760d8;--on-accent:#fff;--accent-soft:#e4eaf6;--accent-ink:#183d8b;--district-soft:#e9e9ec;--district-ink:#6e6e73;--assign:#2760d8;--on-assign:#fff;--assign-soft:#e4eaf6;--assign-ink:#2760d8;--visit:#208646;--on-visit:#fff;--visit-soft:#e6f4eb;--visit-ink:#1b7e3f;--amber:#cca01f;--on-amber:#2a2208;--amber-soft:#f4f0e1;--amber-ink:#7d6317;--unv-soft:#fdf0c2;--unv-ink:#8a6100;--ban:#c72424;--on-ban:#fff;--ban-soft:#f6e4e4;--ban-ink:#8b1818;--upd:#2760d8;--on-upd:#fff;--upd-soft:#e4eaf6;--upd-ink:#183d8b;--exc:#26272b;--on-exc:#fff;--non:#7345c4}
+/* Dark mode: the main blue (--accent/--assign/--upd) is exactly the
+   light-mode value, so the tab underline and call buttons match. The
+   badge pairs do not copy light mode: a light --accent-soft ground would
+   sit beside each center name as a glowing near-white pill, so the soft
+   ground is a dark blue tint with light blue ink, the same arrangement
+   the visit/ban/amber badges already use here.
+   Card shadows are transparent here: a black box-shadow on the near-black
+   background adds nothing, and its silhouette follows the circular
+   border-radius rather than the continuous-corner clip. The card edge
+   layer also matches the fill (below) instead of the light --line rim,
+   which read as a pale white outline at the corners; the surface fill
+   against the near-black background carries the separation. */
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--surface:#1e1e1e;--ink:#f2f2f2;--muted:#a8a8a8;--line:#383838;--line-strong:#555555;--chip:#2b2b2b;--chip-bg:#1e1e1e;--chip-bg-hover:#282828;--chip-ink:#d8d8d8;--chip-on-bg:#3d3d3d;--chip-on-ink:#f2f2f2;--shadow:0 0 0 rgba(0,0,0,0);--card-shadow:0 0 0 rgba(0,0,0,0);--card-shadow-hover:0 0 0 rgba(0,0,0,0);--accent:#2760d8;--on-accent:#fff;--accent-soft:#22304f;--accent-ink:#a6bbe8;--district-soft:#26262a;--district-ink:#a1a1a6;--assign:#2760d8;--on-assign:#fff;--assign-soft:#22304f;--assign-ink:#a6bbe8;--visit:#45c473;--on-visit:#0f2417;--visit-soft:#1d3a27;--visit-ink:#a6e8be;--amber:#e0b73e;--on-amber:#2a2208;--amber-soft:#3d3319;--amber-ink:#e8d8a6;--unv-soft:#4a3a12;--unv-ink:#f2d98c;--ban:#de6d6d;--on-ban:#2c1212;--ban-soft:#3d1e1e;--ban-ink:#e8a6a6;--upd:#2760d8;--on-upd:#fff;--upd-soft:#22304f;--upd-ink:#a6bbe8;--exc:#e5e5e5;--on-exc:#171717;--non:#ae94db}}
+/* Pseudo-elements need box-sizing named explicitly: a bare * does not
+   match ::before/::after, so without this the timeline dots render
+   content-box in a plain browser (12px + 2.5px borders = 17px, off the
+   line) while a host page that injects its own reset masks it. */
+*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input{min-height:44px;font:inherit}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 18px 56px}
+/* Page title for the public link / external browser, where no host
+   chrome shows the name. Sits above the sticky toolbar and scrolls
+   away with the page; tabs, search, and lists are unchanged. */
+.page-title{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:2px 2px 0}
+@media(max-width:640px){.page-title{font-size:20px}}
+@media(max-width:860px){.stats{grid-template-columns:repeat(3,1fr)}}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:640px){.tabs{grid-template-columns:repeat(6,1fr)}.tab{grid-column:span 2}}
+.tab{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;font-weight:700;cursor:pointer;padding:10px;transition:border-color .15s,color .15s,background .15s}
+.tab:hover{border-color:var(--line-strong);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#tab-g5[aria-selected="true"]{background:var(--assign);border-color:var(--assign);color:var(--on-assign)}
+#tab-visit[aria-selected="true"]{background:var(--visit);border-color:var(--visit);color:var(--on-visit)}
+#tab-hold[aria-selected="true"]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+#tab-exc[aria-selected="true"]{background:var(--ban);border-color:var(--ban);color:var(--on-ban)}
+#tab-upd[aria-selected="true"]{background:var(--upd);border-color:var(--upd);color:var(--on-upd)}
+.search{width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+.search::placeholder{color:var(--muted)}
+.search:focus{outline:none;border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.chip{border:none;box-shadow:var(--card-shadow);background:var(--chip-bg);color:var(--chip-ink);border-radius:999px;padding:8px 15px;cursor:pointer;font-weight:600;font-size:14px;transition:background .15s,color .15s,transform .1s}
+.chip:hover{background:var(--chip-bg-hover)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-ink);font-weight:700}
+.chip[aria-pressed="true"]:hover{background:var(--chip-on-bg)}
+.count{color:var(--muted);font-size:14px;font-weight:600;margin:14px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);transition:border-color .15s}
+.card:hover{border-color:var(--line-strong)}
+.card h3{margin:0;font-size:16.5px;line-height:1.35;letter-spacing:-.01em}
+.badge{display:inline-block;background:var(--district-soft);color:var(--district-ink);font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;vertical-align:2px;margin-left:6px;white-space:nowrap}
+.addr{color:var(--muted);line-height:1.55;font-size:13.5px;margin:0}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.btn{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:11px 8px;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;transition:border-color .15s,filter .15s}
+.btn:hover{border-color:var(--line-strong)}
+.btn.call{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.call:hover{border-color:var(--accent);filter:brightness(.97)}
+.btn.call{gap:6px}
+.btn.call svg{width:16px;height:16px;fill:currentColor;flex:none;display:block}
+.btn.disabled{opacity:.45;pointer-events:none}
+.exrow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;box-shadow:var(--shadow)}
+.exrow b{font-size:16.5px}.exrow .note{color:var(--muted);font-size:13.5px;line-height:1.5}
+.exmeta{flex-basis:100%;color:var(--muted);font-size:13.5px;line-height:1.55;word-break:keep-all}
+.src{font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.src.non{color:var(--non)}
+.src.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.badge.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.src.visit{background:var(--visit);color:var(--on-visit)}
+.badge.visit{background:var(--visit);color:var(--on-visit)}
+.memo.visit b{color:var(--visit-ink)}
+.src.ban{background:var(--ban);color:var(--on-ban)}
+.badge.ban{background:var(--ban);color:var(--on-ban)}
+.src.hold{background:var(--amber);color:var(--on-amber)}
+.badge.hold{background:var(--amber-soft);color:var(--amber-ink)}
+.badge.unverified,.src.unverified{background:var(--unv-soft);color:var(--unv-ink)}
+.hold-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.memo{background:var(--chip);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.55}
+.memo b{color:var(--accent-ink)}
+@media(max-width:560px){.tab{font-size:13.5px;padding:10px 4px;line-height:1.35}}
+.exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+@media(max-width:560px){.exlist{grid-template-columns:1fr}}
+.empty{text-align:center;color:var(--muted);padding:48px 16px;line-height:1.7}
+[hidden]{display:none!important}
+.upd-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px;align-items:center}
+.upd-summary .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+/* Updates use a left date column like the visited tab: the date
+   (12/11) sits left of the timeline, shown only beside the first
+   card of each date — the same date's other rows leave the column
+   blank, and there is no date section heading. */
+.updlog{position:relative;display:flex;flex-direction:column}
+.updlog::before{content:"";position:absolute;left:69px;top:8px;bottom:8px;width:2px;background:var(--line)}
+@media(max-width:560px){.updlog::before{left:61px}}
+.upd-row{position:relative;display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding:0 0 12px}
+@media(max-width:560px){.upd-row{grid-template-columns:48px 1fr;gap:0 28px}}
+.upd-when{text-align:right;padding-top:14px;white-space:nowrap}
+.upd-when b{display:block;font-variant-numeric:tabular-nums;font-size:15px}
+/* The dot is pinned by its center (left = the line's center, pulled back
+   by half its own width) with border-box sizing stated on the dot itself,
+   so its size and alignment hold in any browser, reset or not. */
+.upd-row::after{content:"";position:absolute;left:70px;top:20px;width:12px;height:12px;box-sizing:border-box;transform:translateX(-50%);border-radius:50%;background:var(--muted);border:2.5px solid var(--bg)}
+@media(max-width:560px){.upd-row::after{left:62px}}
+.upd-sep{color:var(--muted);font-weight:700;margin-left:6px}
+.upd-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:var(--shadow)}
+.upd-card h3{margin:0;font-size:16.5px;line-height:1.4;word-break:keep-all}
+.upd-detail{display:inline-block;background:var(--upd-soft);color:var(--upd-ink);font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+/* Update result badges match the category colors used in the other tabs:
+   exclusion results (다른조방문 · 불가능 · …) use the excluded list's red
+   (--ban on --ban-soft), 보류 the amber hold badge, 방문 the green visit
+   badge, 배정 the blue assign badge, 비센터 its purple. Results with no
+   category elsewhere (전화 안 받음 · 전화기 이상) keep the blue default. */
+.upd-detail.ban{background:var(--ban-soft);color:var(--ban)}
+.upd-detail.hold{background:var(--amber-soft);color:var(--amber-ink)}
+.upd-detail.visit{background:var(--visit-soft);color:var(--visit-ink)}
+.upd-detail.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.upd-detail.non{background:var(--chip);color:var(--non)}
+.upd-note{font-size:13.5px;line-height:1.55;margin:8px 0 0;background:var(--chip);border-radius:8px;padding:7px 10px}
+.visit-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px;align-items:center}
+.visit-summary .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.visitlog{position:relative;display:flex;flex-direction:column}
+.visitlog::before{content:"";position:absolute;left:69px;top:8px;bottom:8px;width:2px;background:var(--line)}
+@media(max-width:560px){.visitlog::before{left:61px}}
+.visit-month{position:relative;font-weight:900;font-size:15px;margin:4px 0 12px 88px}
+@media(max-width:560px){.visit-month{margin-left:78px}}
+.visit-row{position:relative;display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding:0 0 12px}
+@media(max-width:560px){.visit-row{grid-template-columns:48px 1fr;gap:0 28px}}
+.visit-when{text-align:right;padding-top:14px;white-space:nowrap}
+.visit-when b{display:block;font-variant-numeric:tabular-nums;font-size:15px}
+.visit-when span{display:block;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);margin-top:2px}
+.visit-row::after{content:"";position:absolute;left:70px;top:20px;width:12px;height:12px;box-sizing:border-box;transform:translateX(-50%);border-radius:50%;background:var(--visit-ink);border:2.5px solid var(--bg)}
+@media(max-width:560px){.visit-row::after{left:62px}}
+.visit-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:var(--shadow)}
+.visit-card h3{margin:0;font-size:16.5px;line-height:1.4;word-break:keep-all}
+.visit-detail{display:inline-block;background:var(--visit-soft);color:var(--visit-ink);font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.visit-meta{color:var(--muted);font-size:13.5px;line-height:1.55;margin:6px 0 0;word-break:keep-all}
+.visit-note{font-size:13.5px;line-height:1.55;margin:8px 0 0;background:var(--chip);border-radius:8px;padding:7px 10px}
+.visit-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.visit-actions .btn{flex:0 1 auto;padding:8px 14px;font-size:13.5px;min-height:40px}
+.visit-actions .btn.call{background:var(--visit);border-color:var(--visit);color:var(--on-visit)}
+.visit-actions .btn.call:hover{border-color:var(--visit)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1}
+/* Apple-style continuous corners at iOS UI scale (not the 55pt display
+   corner): cards curve over ~24px, controls over 14-16px, with a gentle
+   superellipse (exponent ~3.4 in the script below) so curvature eases in
+   from the straight edge. Buttons keep a hairline edge, but the six tabs
+   and the search field carry no edge line at all — like the center list
+   items below, a soft neutral shadow separates them from the background.
+   Center list items
+   (candidate / assigned / on-hold cards, excluded rows, visited and
+   update cards) carry no edge color at all — not even their category
+   color — and are separated from the background by a soft neutral shadow
+   instead; the category still reads from the badge on each card. The edge
+   is drawn as a silhouette layer (::before) behind an inset fill layer
+   (::after), both clipped to the same continuous curve, so the hairline
+   keeps an even thickness all the way around the corner. Filled controls
+   (selected tab, call button) set the edge to their own fill color. */
+.tab{--corner:16px}
+.search-wrap{--corner:16px;width:100%}
+.card{--corner:24px}
+.btn{--corner:14px}
+.exrow{--corner:18px}
+.memo{--corner:14px}
+.upd-card,.visit-card{--corner:20px}
+.visit-note,.upd-note{--corner:12px}
+.tab,.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note{border-radius:calc(var(--corner)*.8)}
+@supports (corner-shape:superellipse(1.7)){
+.tab,.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note{border-radius:var(--corner);corner-shape:superellipse(1.7)}
+}
+.tab,.search-wrap,.card,.btn,.exrow,.upd-card,.visit-card{--fill:var(--surface);--edge:var(--line);--edge-w:1px;border:var(--edge-w) solid var(--edge);background:var(--fill);box-shadow:none}
+.tab:hover,.btn:hover{--edge:var(--line-strong)}
+.tab[aria-selected="false"]:hover,.btn:not(.call):hover{--fill:var(--chip);background:var(--chip)}
+.card,.exrow,.upd-card,.visit-card{--edge:var(--surface);box-shadow:var(--card-shadow);transition:box-shadow .15s}
+.card:hover{box-shadow:var(--card-shadow-hover)}
+@media(prefers-color-scheme:dark){.card,.exrow,.upd-card,.visit-card{--edge:var(--surface)}.card:hover{--edge:var(--surface)}}
+/* Tabs + search: no edge line, shadow only (edge layer matches the fill,
+   so no rim shows; selected tabs below set it to their fill color). */
+.tab,.search-wrap{--edge:var(--surface);box-shadow:var(--card-shadow)}
+.tab{transition:color .15s,background .15s,box-shadow .15s}
+.tab:hover{--edge:var(--surface);box-shadow:var(--card-shadow-hover)}
+.tab[aria-selected="false"]:hover{--edge:var(--chip)}
+.btn.call{--fill:var(--accent);--edge:var(--accent)}
+.btn.call:hover{--fill:var(--accent);--edge:var(--accent);filter:none}
+.visit-actions .btn.call{--fill:var(--visit);--edge:var(--visit)}
+.visit-actions .btn.call:hover{--fill:var(--visit);--edge:var(--visit)}
+.tab[aria-selected="true"]{--fill:var(--accent);--edge:var(--accent)}
+#tab-g5[aria-selected="true"]{--fill:var(--assign);--edge:var(--assign)}
+#tab-visit[aria-selected="true"]{--fill:var(--visit);--edge:var(--visit)}
+#tab-hold[aria-selected="true"]{--fill:var(--amber);--edge:var(--amber)}
+#tab-exc[aria-selected="true"]{--fill:var(--ban);--edge:var(--ban)}
+#tab-upd[aria-selected="true"]{--fill:var(--upd);--edge:var(--upd)}
+.search{border:none;background:transparent}
+.search:focus{box-shadow:none}
+.search:focus-visible{outline:none}
+.search-wrap:focus-within{--edge:var(--surface);box-shadow:0 0 0 3px var(--accent-soft),var(--card-shadow)}
+/* Filter chips in every tab: white pills (surface in dark mode) at rest,
+   gray fill when selected — no black fill. */
+.toolbar{border-bottom:1px solid var(--line);box-shadow:none}
+.smooth{position:relative;z-index:0;border-width:0!important}
+.memo.smooth,.visit-note.smooth,.upd-note.smooth{border-radius:0!important;clip-path:var(--clip)}
+.tab.smooth,.search-wrap.smooth,.card.smooth,.btn.smooth,.exrow.smooth,.upd-card.smooth,.visit-card.smooth{background:transparent!important;box-shadow:none}
+.tab.smooth,.search-wrap.smooth,.card.smooth,.exrow.smooth,.upd-card.smooth,.visit-card.smooth{box-shadow:var(--card-shadow)}
+.tab.smooth:hover,.card.smooth:hover{box-shadow:var(--card-shadow-hover)}
+.search-wrap.smooth:focus-within{box-shadow:0 0 0 3px var(--accent-soft),var(--card-shadow)}
+.tab.smooth::before,.search-wrap.smooth::before,.card.smooth::before,.btn.smooth::before,.exrow.smooth::before,.upd-card.smooth::before,.visit-card.smooth::before{content:"";position:absolute;inset:0;background:var(--edge);clip-path:var(--clip);z-index:-2;pointer-events:none;transition:background .15s}
+.tab.smooth::after,.search-wrap.smooth::after,.card.smooth::after,.btn.smooth::after,.exrow.smooth::after,.upd-card.smooth::after,.visit-card.smooth::after{content:"";position:absolute;inset:var(--edge-w);background:var(--fill);clip-path:var(--clip-in);z-index:-1;pointer-events:none;transition:background .15s}
+.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab,.chip,.card,.exrow,.upd-card,.visit-card,.btn,.search,.toast,.tab.smooth::before,.tab.smooth::after,.search-wrap.smooth::before,.search-wrap.smooth::after,.card.smooth::before,.card.smooth::after,.btn.smooth::before,.btn.smooth::after,.exrow.smooth::before,.exrow.smooth::after,.upd-card.smooth::before,.upd-card.smooth::after,.visit-card.smooth::before,.visit-card.smooth::after{transition:none}}
+/* Tab label parts: the short label shows in the text-tab row below; the
+   full label stays in the markup but is not displayed. */
+.tab-short{display:none}
+.tab-count{margin-left:4px}
+/* Top bar at every width: the six tabs sit in one row as plain text
+   (후보 · 배정 · 방문 · 보류 · 제외 · 업데이트) with the count small
+   underneath — no box, no fill, no shadow. Only the selected tab is
+   marked, by an underline in the existing blue (--accent) for every tab,
+   whatever its category color elsewhere. The continuous-corner fill/edge
+   layers (.smooth::before/after) are switched off here; ::before is
+   reused as the underline. */
+.tabs{grid-template-columns:repeat(6,1fr);gap:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tab{grid-column:auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-height:54px;padding:8px 0 10px;border:none;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:clamp(12.5px,3.75vw,15px);font-weight:500;line-height:1.25;letter-spacing:-.02em;-webkit-tap-highlight-color:transparent;--fill:transparent;--edge:transparent}
+.tab:hover,.tab[aria-selected="false"]:hover{background:transparent;box-shadow:none;color:var(--ink);--fill:transparent;--edge:transparent}
+.tab.smooth,.tab.smooth:hover{background:transparent!important;box-shadow:none}
+.tab[aria-selected="true"],#tab-g5[aria-selected="true"],#tab-visit[aria-selected="true"],#tab-hold[aria-selected="true"],#tab-exc[aria-selected="true"],#tab-upd[aria-selected="true"]{background:transparent;border-color:transparent;color:var(--ink);font-weight:700;--fill:transparent;--edge:transparent}
+.tab::before,.tab.smooth::before{content:"";position:absolute;top:auto;left:10px;right:10px;bottom:-1px;height:3px;border-radius:999px;background:var(--accent);clip-path:none;z-index:1;opacity:0;transform:scaleX(.55);transition:opacity .15s,transform .15s;pointer-events:none}
+.tab[aria-selected="true"]::before{opacity:1;transform:scaleX(1)}
+.tab.smooth::after{display:none}
+.tab-full{display:none}
+.tab-short{display:block;white-space:nowrap}
+.tab-count{display:block;margin-left:0;font-size:11.5px;font-weight:500;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Desktop: the same text-tab row with slightly larger type; the blue
+   underline keeps a fixed segment width instead of spanning the whole
+   wide column. */
+@media(min-width:641px){
+.tab{min-height:58px;padding:9px 0 11px;font-size:16.5px}
+.tab-count{font-size:12.5px}
+.tab::before,.tab.smooth::before{left:max(10px,calc(50% - 44px));right:max(10px,calc(50% - 44px))}
+}
+@media(prefers-reduced-motion:reduce){.tab::before{transition:none}}
+/* Excluded-list reason badges: every exclusion reason (다른 조 공식배정 ·
+   다른 조 방문 · 전화 연락 · 직접 제외 · 방문한 곳 · 보류 · 불가능) uses
+   the existing red (--ban, the 불가능 red) as the text color on the light
+   red ground (--ban-soft), the same soft-ground/colored-text arrangement
+   as before — except 비센터, which keeps its own color. Scoped to the
+   excluded rows only. The 배정센터 badge follows the same arrangement in
+   blue: light blue ground (--assign-soft) with blue text (--assign-ink). */
+.exrow .src{background:var(--ban-soft);color:var(--ban)}
+.exrow .src.non{background:var(--chip);color:var(--non)}
+.exrow .src.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.exrow .src.unverified{background:var(--unv-soft);color:var(--unv-ink)}
+/* Check notes (a candidate's flag, a phone number shared with another
+   center) show on the card in the hold-badge amber ink, so a note such
+   as "전화 확인 필요" is read before the call, not only found by search. */
+.flag{margin:0;font-size:13.5px;line-height:1.5;color:var(--amber-ink);word-break:keep-all}
+.exrow .exmeta.flag{color:var(--amber-ink)}
+/* Focus outline sits directly on the dark background, where the navy
+   --accent-ink would vanish; use the main blue there instead. */
+@media(prefers-color-scheme:dark){:focus-visible,.tab:focus-visible,.btn:focus-visible{outline-color:var(--accent)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="page-title">소치ST 아동센터 찾기</h1>
+<div class="toolbar">
+<div class="tabs" role="tablist" aria-label="목록">
+<button class="tab" id="tab-cand" role="tab" aria-selected="true" aria-controls="view-cand" tabindex="0"><span class="tab-label"><span class="tab-full">후보 센터</span><span class="tab-short">후보</span></span><span class="tab-count" id="tab-cand-count"></span></button>
+<button class="tab" id="tab-g5" role="tab" aria-selected="false" aria-controls="view-g5" tabindex="-1"><span class="tab-label"><span class="tab-full">배정센터</span><span class="tab-short">배정</span></span><span class="tab-count" id="tab-g5-count"></span></button>
+<button class="tab" id="tab-visit" role="tab" aria-selected="false" aria-controls="view-visit" tabindex="-1"><span class="tab-label"><span class="tab-full">방문한 곳</span><span class="tab-short">방문</span></span><span class="tab-count" id="tab-visit-count"></span></button>
+<button class="tab" id="tab-hold" role="tab" aria-selected="false" aria-controls="view-hold" tabindex="-1"><span class="tab-label"><span class="tab-full">보류</span><span class="tab-short">보류</span></span><span class="tab-count" id="tab-hold-count"></span></button>
+<button class="tab" id="tab-exc" role="tab" aria-selected="false" aria-controls="view-exc" tabindex="-1"><span class="tab-label"><span class="tab-full">제외 목록</span><span class="tab-short">제외</span></span><span class="tab-count" id="tab-exc-count"></span></button>
+<button class="tab" id="tab-upd" role="tab" aria-selected="false" aria-controls="view-upd" tabindex="-1"><span class="tab-label"><span class="tab-full">최근 업데이트</span><span class="tab-short">업데이트</span></span><span class="tab-count" id="tab-upd-count"></span></button>
+</div>
+<input class="search" id="q" type="search" placeholder="검색" aria-label="검색">
+</div>
+
+<div id="view-cand" role="tabpanel" aria-labelledby="tab-cand">
+<p class="count" id="cand-count"></p>
+<div class="chips" id="chips-cand" role="group" aria-label="후보 구별 보기"></div>
+<div class="grid" id="cand-grid"></div>
+<div class="empty" id="cand-empty" hidden>없어요</div>
+</div>
+
+<div id="view-g5" role="tabpanel" aria-labelledby="tab-g5" hidden>
+<p class="count" id="g5-count"></p>
+<div class="grid" id="g5-grid"></div>
+<div class="empty" id="g5-empty" hidden>없어요</div>
+</div>
+
+<div id="view-visit" role="tabpanel" aria-labelledby="tab-visit" hidden>
+<p class="count" id="visit-count"></p>
+<div class="visit-summary" id="visit-summary" role="group" aria-label="방문 월별·순서 보기"></div>
+<div class="visitlog" id="visit-log"></div>
+<div class="empty" id="visit-empty" hidden>없어요</div>
+</div>
+
+<div id="view-hold" role="tabpanel" aria-labelledby="tab-hold" hidden>
+<p class="count" id="hold-count"></p>
+<div class="hold-summary" id="hold-summary" role="group" aria-label="보류 사유별 보기"></div>
+<div class="grid" id="hold-grid"></div>
+<div class="empty" id="hold-empty" hidden>없어요</div>
+</div>
+
+<div id="view-exc" role="tabpanel" aria-labelledby="tab-exc" hidden>
+<p class="count" id="exc-count"></p>
+<div class="chips" id="chips-exc" role="group" aria-label="제외 분류별 보기"></div>
+<div class="exlist" id="exc-list"></div>
+<div class="empty" id="exc-empty" hidden>없어요</div>
+</div>
+
+<div id="view-upd" role="tabpanel" aria-labelledby="tab-upd" hidden>
+<p class="count" id="upd-count"></p>
+<div class="upd-summary" id="upd-summary" role="group" aria-label="업데이트 월별·순서 보기"></div>
+<div class="updlog" id="upd-log"></div>
+<div class="empty" id="upd-empty" hidden>없어요</div>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var CANDIDATES = [{"name": "LH행복꿈터 에덴지역아동센터", "district": "남구", "address": "대구광역시 남구 큰골4길 19", "phone": "053-652-1613", "flag": ""}, {"name": "에덴지역아동센터", "district": "남구", "address": "대구광역시 남구 현충로26길 40-1", "phone": "053-625-1613", "flag": ""}, {"name": "꿈터지역아동센터", "district": "동구", "address": "대구광역시 동구 동촌로 159", "phone": "053-981-2521", "flag": "", "memo": "10/2 전화 안 받음 · 12/11 전화 안 받음"}, {"name": "솔로몬지역아동센터", "district": "동구", "address": "대구광역시 동구 메디밸리로 19, 대동빌딩 305호", "phone": "053-965-6559", "flag": "동명 지점이 있어 주소로 구분", "memo": "8/28 충치치료 고려 후 연락 예정 · 답변 대기"}, {"name": "채울지역아동센터", "district": "동구", "address": "대구광역시 동구 동호로11길 25 (신서동, 3층)", "phone": "053-290-2308", "flag": ""}, {"name": "행복나눔지역아동센터", "district": "동구", "address": "대구광역시 동구 방천로3길 14 (불로동)", "phone": "053-944-0007", "flag": ""}, {"name": "이레지역아동센터", "district": "동구", "address": "대구광역시 동구 반야월북로258(신서동)", "phone": "053-964-4777", "flag": ""}, {"name": "경운행복한홈스쿨지역아동센터", "district": "서구", "address": "대구광역시 서구 서대구로11길 3, 2층", "phone": "053-526-2186", "flag": ""}, {"name": "대성지역아동센터", "district": "서구", "address": "대구광역시 서구 달서천로57길 8, 2층 (비산동)", "phone": "070-8272-3845", "flag": ""}, {"name": "구세군대구칠곡지역아동센터", "district": "북구", "address": "대구광역시 북구 관음동로9길 15", "phone": "053-314-2907", "flag": "중구 구세군대구지역아동센터와 별개 지점"}, {"name": "구암지역아동센터", "district": "북구", "address": "대구광역시 북구 구암서로 41, 그린빌 3차 관리사무소 2층", "phone": "053-322-4472", "flag": ""}, {"name": "그린지역아동센터", "district": "북구", "address": "대구광역시 북구 구리로38길 8", "phone": "070-8276-1593", "flag": ""}, {"name": "꿈모아지역아동센터", "district": "북구", "address": "대구광역시 북구 태암로3길 20, 2층", "phone": "053-321-5151", "flag": "", "memo": "10/2 담당자 휴가 · 재전화 예정"}, {"name": "대경맘지역아동센터", "district": "북구", "address": "대구광역시 북구 팔거천서로35길 5, 2층", "phone": "070-8982-6104", "flag": ""}, {"name": "동변지역아동센터", "district": "북구", "address": "대구광역시 북구 동변로13길 6-1, 2층", "phone": "053-957-0955", "flag": ""}, {"name": "동심지역아동센터", "district": "북구", "address": "대구 북구 관음동로13길 13-4, 1층", "phone": "053-312-0913", "flag": "동명 지점이 있어 주소로 구분"}, {"name": "민들레지역아동센터", "district": "북구", "address": "대구광역시 북구 칠곡중앙대로 246, 2층", "phone": "053-313-3141", "flag": ""}, {"name": "멘토지역아동센터", "district": "북구", "address": "대구광역시 북구 팔거천동로4길 27, 2층", "phone": "053-322-8932", "flag": ""}, {"name": "드림지역아동센터", "district": "북구", "address": "대구 북구 학정로 110길 29, 학정청아람 상가동 210호", "phone": "053-312-6497", "flag": ""}, {"name": "행복지역아동센터", "district": "북구", "address": "대구 북구 칠곡중앙대로91길 18, 2층", "phone": "053-202-7979", "flag": ""}, {"name": "서변지역아동센터", "district": "북구", "address": "대구광역시 북구 망월길 2, 2층", "phone": "053-939-7879", "flag": ""}, {"name": "솔로몬지역아동센터", "district": "북구", "address": "대구광역시 북구 관음동로 140-1, 3층", "phone": "053-326-1691", "flag": "동명 지점이 있어 주소로 구분"}, {"name": "아이프라임지역아동센터", "district": "북구", "address": "대구광역시 북구 대천로 45, 2층", "phone": "053-311-0339", "flag": ""}, {"name": "좋은친구지역아동센터", "district": "북구", "address": "대구광역시 북구 대천로17길 27, 2층 (동천동)", "phone": "053-322-4331", "flag": ""}, {"name": "청보리지역아동센터", "district": "북구", "address": "대구광역시 북구 관음동로 95 (관음동)", "phone": "053-312-8632", "flag": ""}, {"name": "칠곡지역아동센터", "district": "북구", "address": "대구광역시 북구 구암로15길 20 (읍내동)", "phone": "053-323-6263", "flag": ""}, {"name": "칠곡홈스쿨지역아동센터", "district": "북구", "address": "대구광역시 북구 칠곡중앙대로 533, 3층 (읍내동)", "phone": "053-313-1357", "flag": ""}, {"name": "큰소망지역아동센터", "district": "북구", "address": "대구광역시 북구 팔거천동로4길 41-18 (구암동)", "phone": "053-314-1007", "flag": ""}, {"name": "태전지역아동센터", "district": "북구", "address": "대구광역시 북구 칠곡중앙대로69길 14-17, 2층 (태전동)", "phone": "053-323-8826", "flag": ""}, {"name": "팔달지역아동센터", "district": "북구", "address": "대구광역시 북구 매천로2길 19-4, C 101 (팔달동, 태운넥스빌)", "phone": "053-314-0882", "flag": ""}, {"name": "필통지역아동센터", "district": "북구", "address": "대구광역시 북구 복현로 72 (복현동)", "phone": "053-955-5529", "flag": ""}, {"name": "해피업지역아동센터", "district": "북구", "address": "대구광역시 북구 학남로 77, 2층 (국우동)", "phone": "053-324-0182", "flag": ""}, {"name": "햇살가득지역아동센터", "district": "북구", "address": "대구광역시 북구 동천로 53-5, 2층 (동천동)", "phone": "053-264-0550", "flag": ""}, {"name": "행복나무지역아동센터", "district": "북구", "address": "대구광역시 북구 구암로60길 8-22, 1층 (구암동)", "phone": "053-312-0365", "flag": ""}, {"name": "함지지역아동센터", "district": "북구", "address": "대구광역시 북구 구암로65길 2-1 대진빌딩 203호", "phone": "053-321-1336", "flag": ""}, {"name": "선한이웃지역아동센터", "district": "수성구", "address": "대구광역시 수성구 시지로 90-4, 2층", "phone": "053-792-3160", "flag": ""}, {"name": "드림키즈지역아동센터", "district": "수성구", "address": "대구광역시 수성구 달구벌대로 3090, 서광빌딩 3층", "phone": "053-791-8590", "flag": ""}, {"name": "예따라기지역아동센터", "district": "수성구", "address": "대구광역시 수성구 지범로31길 11-10", "phone": "053-246-6001", "flag": ""}, {"name": "파동지역아동센터", "district": "수성구", "address": "대구광역시 수성구 파동로18길 12", "phone": "053-768-5882", "flag": ""}, {"name": "하담지역아동센터", "district": "수성구", "address": "대구광역시 수성구 지범로21길 6, 2층", "phone": "053-784-0540", "flag": ""}, {"name": "강촌공부방지역아동센터", "district": "수성구", "address": "대구광역시 수성구 파동로38길 42, 1층", "phone": "070-7787-6421", "flag": ""}, {"name": "청솔지역아동센터", "district": "수성구", "address": "대구광역시 수성구 파동로125, 2층", "phone": "053-764-4486", "flag": ""}, {"name": "스카이드림지역아동센터", "district": "달서구", "address": "대구광역시 달서구 당산로 114", "phone": "053-522-7942", "flag": ""}, {"name": "명현지역아동센터", "district": "달서구", "address": "대구광역시 달서구 상화로7길 43", "phone": "053-637-0691", "flag": ""}, {"name": "열린지역아동센터", "district": "달서구", "address": "대구광역시 달서구 감삼남3길 21", "phone": "053-525-8288", "flag": ""}, {"name": "달서좋은이웃지역아동센터", "district": "달서구", "address": "대구광역시 달서구 와룡로 262-1", "phone": "053-292-8169", "flag": ""}, {"name": "신당동지역아동센터", "district": "달서구", "address": "대구광역시 달서구 서당로9길 5", "phone": "053-583-5860", "flag": "로뎀나무지역아동센터와 동일(개명·별칭)"}, {"name": "성당지역아동센터", "district": "달서구", "address": "대구광역시 달서구 야외음악당로9길 34", "phone": "053-654-0124", "flag": ""}, {"name": "용산지역아동센터", "district": "달서구", "address": "대구광역시 달서구 장산2길 60", "phone": "053-523-9776", "flag": ""}, {"name": "다솜호산지역아동센터", "district": "달서구", "address": "대구광역시 달서구 호산동로35북길 107", "phone": "053-587-1135", "flag": ""}, {"name": "송현지역아동센터", "district": "달서구", "address": "대구광역시 달서구 송현로8길 60", "phone": "053-653-4700", "flag": ""}, {"name": "본리지역아동센터", "district": "달서구", "address": "대구광역시 달서구 와룡로15길 91", "phone": "053-566-3330", "flag": ""}, {"name": "월성지역아동센터", "district": "달서구", "address": "대구광역시 달서구 구마로14남길 60", "phone": "053-656-0909", "flag": ""}, {"name": "계명지역아동센터", "district": "달서구", "address": "대구광역시 달서구 서당로7길 6", "phone": "053-582-3364", "flag": ""}, {"name": "행복한지역아동센터", "district": "달서구", "address": "대구광역시 달서구 와룡로43길 70", "phone": "070-8911-6033", "flag": ""}, {"name": "와룡성심지역아동센터", "district": "달서구", "address": "대구광역시 달서구 계대동문로9길 14, 201호", "phone": "053-588-5373", "flag": ""}, {"name": "다온지역아동센터", "district": "달서구", "address": "대구광역시 달서구 상인서로10길 40", "phone": "053-636-7919", "flag": ""}, {"name": "양문지역아동센터", "district": "달서구", "address": "대구광역시 달서구 학산로 42길 24", "phone": "053-638-2453", "flag": ""}, {"name": "도원동지역아동센타", "unverified": true, "district": "달서구", "address": "대구시 달서구 도원로서길 9, 2층", "phone": "070-8735-4039", "flag": "", "memo": "지도에는 나옴, 공식 명단(달서구 31곳)에는 없음, 운영 여부 전화 확인 필요"}, {"name": "구지나래지역아동센터", "district": "달성군", "address": "대구광역시 달성군 구지면 국가산단대로66길 7, 카스피아 301호", "phone": "053-615-4333", "flag": ""}, {"name": "꿈그린지역아동센터", "district": "달성군", "address": "대구광역시 달성군 논공읍 논공로17길 20", "phone": "053-615-7982", "flag": ""}, {"name": "다사지역아동센터", "district": "달성군", "address": "대구광역시 달성군 다사읍 매곡로4길 6-3, 2층", "phone": "053-585-6777", "flag": ""}, {"name": "달성새희망지역아동센터", "district": "달성군", "address": "대구광역시 달성군 옥포읍 돌미로 36, 벽진빌딩 202호", "phone": "053-290-8115", "flag": ""}, {"name": "달성해솔지역아동센터", "district": "달성군", "address": "대구광역시 달성군 가창면 가창로 1108, 2층", "phone": "053-295-8888", "flag": ""}, {"name": "달성행복지역아동센터", "district": "달성군", "address": "대구광역시 달성군 현풍읍 현풍로 108, 2층", "phone": "053-617-0071", "flag": ""}, {"name": "대실지역아동센터", "district": "달성군", "address": "대구광역시 달성군 다사읍 대실역남로1길 26, 월성빌딩 4층", "phone": "053-587-0733", "flag": ""}, {"name": "명곡지역아동센터", "district": "달성군", "address": "대구광역시 달성군 화원읍 명천로 236, 3층", "phone": "053-644-5630", "flag": ""}, {"name": "목표가있는아이들지역아동센터", "district": "달성군", "address": "대구광역시 달성군 다사읍 달구벌대로 790, 삼산타운 상가202, 203호", "phone": "053-201-0072", "flag": ""}, {"name": "달성지역아동센터", "unverified": true, "district": "달성군", "address": "대구광역시 달성군 화원읍 성천로 28길 19-13", "phone": "053-290-6306", "flag": "", "memo": "지도에는 나옴, 공식 명단(달성군 35곳)에는 없음, 운영 여부 전화 확인 필요"}, {"name": "서밋지역아동센터", "district": "달성군", "address": "대구광역시 달성군 화원읍 구라리 1714-5", "phone": "053-719-2474", "flag": ""}, {"name": "비슬지역아동센터", "district": "달성군", "address": "대구광역시 달성군 유가면 테크노중앙대로6길2-12 어울림3층", "phone": "053-617-0982", "flag": ""}, {"name": "비젼지역아동센터", "district": "달성군", "address": "대구광역시 달성군 논공읍 논공중앙로22길16", "phone": "053-286-3070", "flag": ""}, {"name": "사랑모아지역아동센터", "district": "달성군", "address": "대구광역시 달성군 구지면 과학마을로3길14, 107/101", "phone": "053-615-0222", "flag": ""}, {"name": "서동지역아동센터", "district": "달성군", "address": "대구광역시 달성군 다사읍 서재로7길25, 315/102 (동화아이위시 3차)", "phone": "053-582-1507", "flag": ""}, {"name": "세천지역아동센터", "district": "달성군", "address": "대구광역시 달성군 다사읍 세천로182-10 현대썬앤빌 101동 201호", "phone": "053-588-9600", "flag": ""}, {"name": "엔젤지역아동센터", "district": "달성군", "address": "대구광역시 달성군 화원읍 명천로188, 2층", "phone": "053-634-9776", "flag": ""}, {"name": "연우지역아동센터", "district": "달성군", "address": "대구광역시 달성군 구지면 창리로11길 58, 2층", "phone": "053-614-4463", "flag": ""}, {"name": "예그린지역아동센터", "district": "달성군", "address": "달성군 논공읍 논공로7길 73, 102동 105호 (논공청구아파트)", "phone": "053-615-9992", "flag": ""}, {"name": "옥포꿈나무지역아동센터", "district": "달성군", "address": "대구광역시 달성군 옥포읍 비슬로 2199, 2층", "phone": "053-616-8250", "flag": ""}, {"name": "옥포제림지역아동센터", "district": "달성군", "address": "대구광역시 달성군 옥포읍 교항제림길10, 제림아파트 104/101", "phone": "053-617-5556", "flag": ""}, {"name": "옥포지역아동센터", "district": "달성군", "address": "대구광역시 달성군 옥포읍 돌미로70, 대성베르힐 415동 201호", "phone": "053-615-5651", "flag": ""}, {"name": "왕선지역아동센터", "district": "달성군", "address": "대구광역시 달성군 다사읍 왕선로 49, 102동 112호 (강창동서아파트)", "phone": "053-521-5300", "flag": ""}, {"name": "죽곡그린지역아동센터", "district": "달성군", "address": "대구광역시 달성군 다사읍 죽곡2길6, 강창태성그린시티 103-109", "phone": "053-587-5550", "flag": ""}, {"name": "죽곡지역아동센터", "district": "달성군", "address": "대구광역시 달성군 다사읍 대실역북로2길 113", "phone": "053-295-5666", "flag": ""}, {"name": "파랑새지역아동센터", "district": "달성군", "address": "대구광역시 달성군 구지면 창리로11길58-6", "phone": "070-8911-7179", "flag": ""}, {"name": "포산홈스쿨지역아동센터", "district": "달성군", "address": "대구광역시 달성군 현풍읍 현풍동로 47-1, 101호 (제일탑스빌)", "phone": "053-616-7948", "flag": ""}, {"name": "햇살푸른지역아동센터", "district": "달성군", "address": "대구광역시 달성군 화원읍 인흥길 11, 4층", "phone": "053-639-2145", "flag": ""}, {"name": "행복한아이들지역아동센터", "district": "달성군", "address": "대구광역시 달성군 화원읍 비슬로 523길 3-30", "phone": "053-634-6680", "flag": ""}, {"name": "화동지역아동센터", "district": "달성군", "address": "대구광역시 달성군 화원읍 성암로1길 69, 201호 (화원주차빌딩)", "phone": "053-634-0086", "flag": ""}, {"name": "화원지역아동센터", "district": "달성군", "address": "대구광역시 달성군 화원읍 비슬로516길 22", "phone": "053-635-6531", "flag": ""}, {"name": "희망나눔지역아동센터", "district": "달성군", "address": "대구광역시 달성군 논공읍 논공로697-9", "phone": "070-4088-1215", "flag": ""}, {"name": "해바라기지역아동센터", "district": "달성군", "address": "대구광역시 달성군 다사읍 서재로30길 17", "phone": "053-585-8663", "flag": ""}];
+var EXCLUDED = [{"name": "동광지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 수성구 달구벌대로456길 43", "phone": "053-754-2691"}, {"name": "하늘지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 칠성로17길 4 (칠성동2가)", "phone": "053-424-5147"}, {"name": "한결지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 달서구 선원로 122, 111동 4층", "phone": "053-591-7497"}, {"name": "요나지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 대동로 38, 2층 (산격동)", "phone": "053-944-0265"}, {"name": "신암아이꿈지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 아양로37길 89 (신암동, 2층)", "phone": "053-954-4727", "memo": "8/20 다른 조 진행 중"}, {"name": "삼덕지역아동센터", "unverified": true, "source": "PDF", "note": "", "address": "대구광역시 중구 삼덕동3가 201", "phone": "053-426-2291", "memo": "YMCA 삼덕동 지역아동센터로 추정(사용자도 맞는 것 같다고 확인), 중구 삼덕동3가 201, 053-426-2291, 현재 공식 명단에 없어 폐업 추정"}, {"name": "무태지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 서변로21길 15 (서변동)", "phone": "053-270-2767"}, {"name": "상동지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 수성구 수성로32길 127-25, 1층", "phone": "053-761-2540"}, {"name": "다솔지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 동천로24길 17-9 (동천동)", "phone": "070-8835-5991"}, {"name": "둥지지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 평리로55길 36, 2층 (평리동)", "phone": "053-218-0095"}, {"name": "본영지역아동센터", "source": "PDF", "note": "", "address": "대구시 달서구 와룡로5길 13   (3층)", "phone": "053-522-1060"}, {"name": "화성지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 고성북로 31-18 (고성동3가)", "phone": "053-359-3399"}, {"name": "청아지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 효신로5길 48 (신천동, 2층)", "phone": "053-743-0636"}, {"name": "명덕행복한홈스쿨지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 삼각지4길19", "phone": "053-652-1718"}, {"name": "대구제일지역아동센터", "source": "PDF", "note": "", "address": "대구시 달서구 학산로 7길 84, 3층", "phone": "053-249-8086", "memo": "PDF 표기: 제일지역아동센터 · 옛 이름 진향지역아동센터"}, {"name": "신서지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 동호로5길 27 (신서동, 4층)", "phone": "053-962-0090", "memo": "8/20 듣자마자 거절"}, {"name": "엘림지역아동센터 (범어지역아동센터)", "source": "PDF", "note": "", "address": "대구광역시 수성구 세진로 3길 41-8", "phone": "053-292-5117", "memo": "범어지역아동센터로도 불림"}, {"name": "장산지역아동센터", "source": "PDF", "note": "", "address": "경북 경산시 성암로12길 40-15", "phone": "053-812-0852", "memo": "경산시 소재"}, {"name": "신천지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 송라로 31 (신천동, 2층)", "phone": "053-746-0979"}, {"name": "신암지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 아양로8길 19 (신암동, 3층)", "phone": "053-944-9989", "memo": "8/20 확답 어려워 나중에 다시 연락, 답변 대기"}, {"name": "대평지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 북비산로52길 17 (평리동)", "phone": "053-567-3465"}, {"name": "무지개지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 동촌로48길 32 (방촌동, 1층)", "phone": "070-4196-9192", "memo": "PDF 표기: 무지개센터 · 8/27 할 생각 없음, 거절"}, {"name": "햇살지역아동센터", "source": "PDF", "note": "PDF에 \"서구\" 표기 — 서구 지점만 제외, 동구 지점은 보류", "address": "대구광역시 서구 국채보상로 165 (평리동)", "phone": "053-286-5375"}, {"name": "달서지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 국채보상로34길 12, 413호 (중리동, 중리롯데캐슬상가)", "phone": "053-553-6987", "memo": "동명 2곳 모두 제외 — 서구 지점"}, {"name": "달서지역아동센터", "source": "PDF", "note": "", "address": "대구 달서구 학산로 176 2층", "phone": "053-653-8288", "memo": "동명 2곳 모두 제외 — 달서구 지점"}, {"name": "빛나라지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 복현로 182-3, 2층 (검단동)", "phone": "053-384-7093", "memo": "PDF 표기: 빛나라아동센터"}, {"name": "중앙지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 수성구 만촌로138, 3층", "phone": "053-754-2263"}, {"name": "솔잎지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 송라로 36 (신천동, 2층)", "phone": "053-256-3217", "memo": "PDF 표기: 솔잎아동센터 · PDF 6조 배정 · 연락 결과: 최근에 검진봉사 와서 X"}, {"name": "지역아동센터 오뚝이교실", "source": "PDF", "note": "", "address": "대구광역시 중구 관덕정길 16(남산동)", "phone": "053-257-1288", "memo": "PDF 표기: 지역아동센터오뚜기교실"}, {"name": "그루터기지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 희망로31, 2층", "phone": "053-474-0111"}, {"name": "열매지역아동센터", "source": "PDF", "note": "", "address": "대구시 달서구 학산로 133   3층", "phone": "053-524-3277"}, {"name": "대광지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 국채보상로52길 60 (평리동)", "phone": "053-522-3379"}, {"name": "DCU지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 평화로 70 (신암동, 2층)", "phone": "070-8716-8731"}, {"name": "성남지역아동센터", "source": "PDF", "note": "", "address": "대구시 달서구 성당로 39길50. 2층", "phone": "053-625-1009", "memo": "운영 법인 두리사회적협동조합"}, {"name": "영재지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 국채보상로 418-1, 5층 (비산동)", "phone": "053-553-3268"}, {"name": "꿈도리지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 달서로26길 13 (비산동)", "phone": "053-263-6871", "memo": "10/2 주쌤 배정센터"}, {"name": "은하수지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 평리로 379, 3층 (평리동)", "phone": "053-559-9929"}, {"name": "야베스지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 명덕로286", "phone": "053-472-9182"}, {"name": "글로리지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 매전로 50-39, 1층 (태전동)", "phone": "053-311-7922"}, {"name": "내당지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 서대구로8길 42 (내당동)", "phone": "070-4236-0667"}, {"name": "삼익지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 평리로 236, 102동 105호(내당동, 삼익뉴타운)", "phone": "070-8805-3327"}, {"name": "푸른꿈지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 통학로 191-1 (평리동)", "phone": "053-566-7141"}, {"name": "해나라지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 달서로12길 63 (비산동)", "phone": "053-573-2354", "memo": "운영 법인 꿈이룸사회적협동조합"}, {"name": "iM단디지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 중앙대로147, 2층", "phone": "053-625-9741"}, {"name": "한빛지역아동센터", "source": "방문 기록", "note": "남구 앞산순환로 706, 2층 (봉덕2동)", "address": "대구광역시 남구 앞산순환로 706, 2층 (봉덕2동)", "phone": "053-290-5567"}, {"name": "느티나무지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 영송로 52, 2층 (태전동)", "phone": "053-294-3317"}, {"name": "사랑속의아이들지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 북비산로61길 18-1, 3층 (비산동)", "phone": "053-551-8792"}, {"name": "온누리지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 국채보상로57길 31, 2층 (평리동)", "phone": "053-286-8338", "memo": "동명 2곳 모두 제외 — 서구 지점"}, {"name": "온누리지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 학정로48길 32-3 (구암동)", "phone": "053-311-7117", "memo": "동명 2곳 모두 제외 — 북구 지점"}, {"name": "희망지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 국채보상로36길 26 (중리동)", "phone": "053-556-3032"}, {"name": "예만지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 화랑로 429 (방촌동, 3층)", "phone": "053-962-5491"}, {"name": "꿈쟁이지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 서대구로44길 31-1 (평리동)", "phone": "070-7792-8883", "memo": "10/2 주쌤 배정센터"}, {"name": "꿀벌지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 통학로 182 (평리동)", "phone": "053-551-8066"}, {"name": "인재지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 문화로 321-1, 3층 (비산동)", "phone": "053-555-2778"}, {"name": "평리지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 서구 통학로46길 36, 2층(평리동)", "phone": "053-524-6675"}, {"name": "나눔지역아동센터", "source": "PDF", "note": "나눔과기쁨지역아동센터와는 다른 이름", "address": "대구광역시 서구 국채보상로67길 34, 1층(비산동)", "phone": "053-571-2010"}, {"name": "어울지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 신성로 60 (신암동, 강남아파트 103동 상가201호)", "phone": "053-955-0053"}, {"name": "감나무골작은학교지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 대현남로5길 14 (대현동)", "phone": "053-953-5550"}, {"name": "이튼지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 경대로5길 25 (대현동)", "phone": "053-956-3160"}, {"name": "참사람지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 중앙대로40길 10-2, 2층", "phone": "053-477-0109"}, {"name": "남구지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 중앙대로38길17", "phone": "053-475-7703"}, {"name": "한마루지역아동센터", "unverified": true, "source": "PDF", "note": "", "address": "대구광역시 남구 대덕로 193 (지번 봉덕동 920-4)", "phone": "053-471-2150", "memo": "네이버지도·카카오맵 양쪽에 등록됨(카카오맵은 중앙대로22길 242, 1층으로 표기), 공식 명단(남구 12곳)에는 없음, 운영 여부 전화 확인 필요. 대구아동복지센터(대덕로 193)와 같은 주소 · 다른 조 배정센터라 전화 걸면 안 되는데 전화를 잘못 걸었던 기록"}, {"name": "동대구지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 화랑로25길 25 (효목동, 2층)", "phone": "053-958-0013"}, {"name": "산격지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 산격로10길 2 (산격동)", "phone": "053-941-0770"}, {"name": "누리글터지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 명덕로 2길 17 2층", "phone": "053-625-1008"}, {"name": "비전숲지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 수성구 지범로39길 11-7, 4층", "phone": "070-4064-7970"}, {"name": "서재지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 달성군 다사읍 서재본길 10, 사무실 1호(에이스아파트)", "phone": "053-585-7944"}, {"name": "침산지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 동북로61길 8, 3층", "phone": "053-955-2368", "memo": "복현지역아동센터와 동일(전화·주소 일치) — 후보에서 제거"}, {"name": "서당골지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 연암로 144 (산격동)", "phone": "053-955-1248"}, {"name": "신나는효목지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 동구 효동로 118 (효목동, 2층)", "phone": "053-943-5400", "memo": "8/14 전화 안 받음"}, {"name": "다사랑지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 북구 중앙대로105길 27 (칠성동2가, 아트센스빌딩)", "phone": "053-353-4333", "memo": "동명 2곳 모두 제외 — 북구 지점"}, {"name": "다사랑지역아동센터", "source": "PDF", "note": "", "address": "대구 달서구 월배로 32안길 61. 귀빈상가1동203호", "phone": "053-635-6864", "memo": "동명 2곳 모두 제외 — 달서구 지점"}, {"name": "트리니티지역아동센터", "source": "본문", "note": "", "address": "대구광역시 서구 서대구로3길 69 (내당동)", "phone": "070-8299-8599"}, {"name": "로뎀지역아동센터", "source": "이미지, 본문", "note": "", "address": "대구광역시 북구 서변로 95, 3층", "phone": "053-954-9522", "memo": "10/12 방문 완료 · 10명"}, {"name": "희락지역아동센터", "source": "이미지, 본문", "note": "", "address": "대구시 달서구 성서로 72길 134", "phone": "053-591-1004"}, {"name": "북대구지역아동센터", "source": "이미지, 본문", "note": "", "address": "대구광역시 북구 검단동로 14-7 (검단동)", "phone": "053-384-8494"}, {"name": "화랑지역아동센터", "source": "이미지, 본문", "note": "", "address": "대구광역시 서구 국채보상로34길 12, 116동 106호(중리동, 중리롯데캐슬)", "phone": "053-556-7696"}, {"name": "명보지역아동센터", "source": "이미지, 본문", "note": "", "address": "대구광역시 서구 평리로50길 5 (내당동)", "phone": "053-244-6810"}, {"name": "매호지역아동센터", "source": "이미지, 본문", "note": "", "address": "대구광역시 수성구 달구벌대로627길 22-24, 2층", "phone": "053-791-9901", "memo": "메호로도 표기됨, 2조 방문 일정(11/6), 주소 표기 차이 있음(고산로 121-19, 3층 / 달구벌대로627길 22-24, 2층)"}, {"name": "가나지역아동센터", "source": "이미지", "note": "", "address": "대구광역시 서구 국채보상로38길 27, 3층(평리동)", "phone": "053-522-5238"}, {"name": "사동지역아동센터", "source": "이미지", "note": "", "address": "경상북도 경산시 백양로 181 (사동, 부영근린상가 203호)", "phone": "053-801-5912"}, {"name": "남천지역아동센터", "source": "이미지", "note": "", "address": "경상북도 경산시 경청로218길 10, 3층 (백천동)", "phone": "053-811-2168"}, {"name": "상인지역아동센터", "source": "이미지", "note": "", "address": "대구시 달서구 상인로29 2층", "phone": "053-634-0131", "memo": "운영 법인 꿈이룸사회적협동조합"}, {"name": "경산지역아동센터", "source": "이미지", "note": "대구 외(경산시)", "address": "경상북도 경산시 원효로28길 32, 3층", "phone": "053-818-8800"}, {"name": "꿈이있는홈스쿨지역아동센터", "source": "이미지", "note": "", "address": "대구광역시 달서구 야외음악당로33길 63, 2층 1호 (두류3동)", "phone": "053-246-7778", "memo": "11/6 방문 완료"}, {"name": "열방지역아동센터", "source": "이미지", "note": "", "address": "대구 달서구 월곡로47길 9, 4층", "phone": "053-636-4944"}, {"name": "범물지역아동센터", "source": "본문", "note": "수성구 지범로 248-12, 053-783-9033", "address": "대구광역시 수성구 지범로 248-12, 2층", "phone": "053-783-9033"}, {"name": "나눔과기쁨지역아동센터", "source": "본문", "note": "불가능 · 보건소 검진", "address": "대구광역시 달서구 앞산순환로51길 69", "phone": "053-654-0675", "memo": "10/2 달서보건소 검진 완료"}, {"name": "비전스쿨지역아동센터", "source": "전화 연락", "note": "", "address": "대구광역시 동구 효동로1길 21", "phone": "053-951-0847", "memo": "8/18 연계 보건소, 8월 검진 완료"}, {"name": "불로지역아동센터", "source": "전화 연락", "note": "", "address": "대구광역시 동구 팔공로36길 13-3", "phone": "053-982-9188", "memo": "8/18 연계 치과에서 치료 완료"}, {"name": "꿈이있는집지역아동센터", "source": "전화 연락", "note": "", "address": "대구광역시 서구 염색공단로5길 15", "phone": "053-357-9195", "memo": "10/2 듣자마자 거절 · 꿈이있는홈스쿨과 다른 곳"}, {"name": "동구지역아동센터", "source": "조장 단톡방", "note": "", "address": "대구광역시 동구 율하동로26길 67, 2층", "phone": "053-963-3115", "memo": "2조 10/24 방문 완료 · 조장 단톡방 표기 “대구동구아동센터”"}, {"name": "도담지역아동센터", "source": "본문", "note": "불가능 · 아이들 이동 문제", "address": "대구광역시 달서구 용산로 57-1", "phone": "053-522-1259", "memo": ""}, {"name": "구세군대구지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 중구 경상감영길 39, 2층", "phone": "053-255-6195", "memo": "PDF 표기: 구세군아동센터"}, {"name": "우리글터지역아동센터", "source": "본문", "note": "", "address": "대구 남구 두류공원로16길 22-1, 2층", "phone": "053-652-1009", "memo": ""}, {"name": "동심지역아동센터", "source": "본문", "note": "불가능 · 아이들 이동 문제 · 서구 지점", "address": "대구광역시 서구 고성로 126-6, 2·3층", "phone": "053-357-3327", "memo": ""}, {"name": "햇살지역아동센터", "source": "본문", "note": "보류 · 담당자와 연락중 · 동구 지점", "address": "대구광역시 동구 동촌로46길 21 (방촌동, 2층)", "phone": "053-983-9361", "memo": ""}, {"name": "늘푸른지역아동센터", "source": "본문", "note": "불가능 · 동구보건소에서 받고 있음 · 동구 지점", "address": "대구광역시 동구 동촌로56길 26, 2층", "phone": "053-983-3883", "memo": ""}, {"name": "베스트지역아동센터", "source": "본문", "note": "불가능 · 외부활동 어렵다", "address": "대구시 서구 고성로 15길 11-1, 1층", "phone": "053-353-3017", "memo": ""}, {"name": "한빛지역아동센터", "source": "본문", "note": "보류 · 원장님께 말씀하고 다시 전화줌 · 달성군 지점", "address": "대구광역시 달성군 화원읍 성화로 4길 8", "phone": "053-634-7178", "memo": ""}, {"name": "비산지역아동센터", "source": "본문", "note": "다른 조 방문", "address": "대구광역시 서구 북비산로57길 16, 1층 (비산동)", "phone": "053-353-0691", "memo": "12/11 전화는 받는데 전화기 상태가 이상해 이상한 소리만 들림"}, {"name": "참좋은지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 남구 중앙대로 126, C동 광명전 2층", "phone": "053-476-0108", "memo": "운영 법인 무일복지재단(구 영남불교대학복지재단). 운영 법인 영남불교대학복지재단(현 무일복지재단)이 PDF 다른 조 배정 목록에 있었음 · 옛 이름 좋은인연지역아동센터로 추정"}, {"name": "동인지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 중구 국채보상로143길 72", "phone": "053-253-3940", "memo": "PDF에 동인아동복지센터 이름으로 다른 조 배정돼 있었음"}, {"name": "대한교육문화원지역아동센터", "source": "PDF", "note": "", "address": "대구광역시 달서구 감삼4길 17-1", "phone": "053-573-6635", "memo": "PDF에 대한교육문화원 이름으로 다른 조 배정돼 있었음"}, {"name": "한빛지역아동센터", "source": "PDF", "note": "수성구 지점 — 남구·달성군 한빛지역아동센터와 별개", "address": "대구광역시 수성구 국채보상로214길 20", "phone": "070-8289-0734", "memo": "PDF 8조 배정 · 연락 결과: 근처 치과에서 봐주고 있다고 하심"}, {"name": "반야월지역아동센터", "source": "전화 연락", "note": "", "address": "대구광역시 동구 경안로105길 48, 2층", "phone": "053-291-7488", "memo": "거절·종료(노션 기록)"}, {"name": "시온지역아동센터", "source": "전화 연락", "note": "", "address": "대구광역시 동구 반야월로30길 31", "phone": "053-965-2541", "memo": "8/14 전화 안 받음 · 거절·종료, 안 받으심(노션 기록)"}, {"name": "대구지역아동센터", "source": "전화 연락", "note": "불가능 · 보건소가 한다고 함", "address": "대구광역시 남구 안지랑로21길 50", "phone": "053-625-7477", "memo": "8.21 연락, 보건소가 한다고 함(노션 기록)"}, {"name": "즐거운지역아동센터", "source": "전화 연락", "note": "", "address": "대구광역시 동구 반야월북로 153", "phone": "053-962-7977", "memo": "최종 거절"}];
+var GROUP5 = [{"name": "삼육지역아동센터", "address": "대구광역시 중구 국채보상로 688-11(동인동2가)", "phone": "053-253-2799", "formal": "", "memo": "방문 여부 X"}, {"name": "남문행복한홈스쿨지역아동센터", "address": "대구광역시 중구 2·28길 32-19(남산동)", "phone": "053-425-9511", "formal": "", "memo": "거절"}, {"name": "선유지역아동센터", "address": "대구광역시 북구 동변로20길 6 (동변동)", "phone": "053-953-3939", "formal": "", "memo": "늦어도 금요일까지는 연락드린다고 했지만 하지않으심"}, {"name": "황금지역아동센터", "address": "대구광역시 수성구 청수로40길 90, 2층", "phone": "053-768-1920", "formal": "", "memo": "거절"}, {"name": "달성늘푸른지역아동센터", "address": "대구광역시 달성군 현풍읍 테크노북로 33-31", "phone": "053-617-9966", "formal": "", "memo": "거절"}, {"name": "하바별추지역아동센터", "address": "대구광역시 수성구 청수로36길 37", "phone": "053-784-0230", "formal": "", "memo": "논의해보고 연락해주신다고 함"}, {"name": "분도지역아동센터", "address": "대구광역시 북구 복현로 26 (복현동)", "phone": "053-952-1727", "formal": "", "memo": "이미 올해 했다고 거절"}, {"name": "스쿨지역아동센터", "address": "대구광역시 서구 평리로 406, 2층 (내당동)", "phone": "053-567-5774", "formal": "", "memo": "다음주 월요일이나 수요일 쯤에 의논해서 가능한지 말씀해주신다고 함 → 주위치과에서 이미 치료받아서 안한다고함 · 운영 법인 꿈이룸사회적협동조합"}, {"name": "대서지역아동센터", "address": "대구광역시 서구 통학로18길 10 (평리동)", "phone": "053-291-9494", "formal": "", "memo": "7/23 전화 시도, 연결 안 됨 · 이미 치료받아서 안한다고함, 센터 안한다고함"}, {"name": "어깨동무지역아동센터", "address": "대구광역시 서구 통학로15길 23 (평리동)", "phone": "053-295-0929", "formal": "", "memo": "이미 했다고 해서 안해도 된다고 하심"}];
+var VISITED = [{"name": "안심지역아동센터", "when": "8/27 방문 · 19명", "address": "대구광역시 동구 율하동로24길 14 (신기동, 천일맨션 2층)", "phone": "053-963-3772", "note": "원래 후보 센터에 있던 곳이라 후보에서 빼서 이 탭으로 옮겼습니다."}, {"name": "한빛지역아동센터", "when": "9/11 방문 · 14~15명", "address": "대구광역시 남구 앞산순환로 706, 2층 (봉덕2동)", "phone": "053-290-5567", "note": "남구 지점입니다."}, {"name": "로뎀지역아동센터", "when": "10/12 17:00 방문 · 10명", "address": "대구광역시 북구 서변로 95, 3층", "phone": "053-954-9522", "note": "", "memo": "10/16 로뎀 측 연락, OE 10/28 진행"}, {"name": "희락지역아동센터", "when": "10/14 15:30 방문 · 23명", "address": "대구광역시 달서구 성서로72길 134 (장기동)", "phone": "053-591-1004", "note": "일정표와 메시지 본문에 있던 곳입니다. 주소·전화는 달서구청 지역아동센터 현황 기준입니다."}, {"name": "명보지역아동센터", "when": "10/30 방문 · 안내문 20개 전달", "address": "대구광역시 서구 평리로50길 5 (내당동)", "phone": "053-244-6810", "note": "일정표와 메시지 본문에 있던 곳입니다."}, {"name": "꿈이있는홈스쿨지역아동센터", "when": "11/6 16:00 방문 완료", "address": "대구광역시 달서구 야외음악당로33길 63, 2층 1호 (두류3동)", "phone": "053-246-7778", "note": "일정표에 있던 곳입니다."}];
+var BANNED = [{"name": "나눔과기쁨지역아동센터", "address": "대구광역시 달서구 앞산순환로51길 69", "phone": "053-654-0675", "reason": "보건소 검진", "added": "2026-12-10 14:13", "cat": "보건소"}, {"name": "비전스쿨지역아동센터", "address": "대구광역시 동구 효동로1길 21", "phone": "053-951-0847", "reason": "연계 보건소, 8월 검진 완료", "added": "2026-12-10 14:36", "cat": "보건소"}, {"name": "불로지역아동센터", "address": "대구광역시 동구 팔공로36길 13-3", "phone": "053-982-9188", "reason": "연계 치과에서 치료 완료", "added": "2026-12-10 14:36", "cat": "치과"}, {"name": "도담지역아동센터", "address": "대구광역시 달서구 용산로 57-1", "phone": "053-522-1259", "reason": "아이들 이동 문제", "added": "2026-12-10 14:54", "cat": "아이들 이동"}, {"name": "동심지역아동센터", "address": "대구광역시 서구 고성로 126-6, 2·3층", "phone": "053-357-3327", "reason": "아이들 이동 문제 · 서구 지점", "added": "2026-12-10 18:39", "cat": "아이들 이동", "note": "북구 지점은 후보에 그대로 둠"}, {"name": "늘푸른지역아동센터", "address": "대구광역시 동구 동촌로56길 26, 2층", "phone": "053-983-3883", "reason": "동구보건소에서 받고 있음", "added": "2026-12-11 10:39", "cat": "보건소", "note": "동구 지점 — 달성늘푸른지역아동센터(배정센터)와 별개"}, {"name": "베스트지역아동센터", "address": "대구시 서구 고성로 15길 11-1, 1층", "phone": "053-353-3017", "reason": "외부활동 어렵다", "added": "2026-12-11 18:15", "cat": "외부활동"}, {"name": "대구지역아동센터", "address": "대구광역시 남구 안지랑로21길 50", "phone": "053-625-7477", "reason": "보건소가 한다고 함", "added": "2026-12-12 13:49", "cat": "보건소"}];
+var ONHOLD = [{"name": "분도지역아동센터", "address": "대구광역시 북구 복현로 26 (복현동)", "phone": "053-952-1727", "cat": "올해 해서 안 함", "reason": "올해 해서 안 한다", "memo": "이미 올해 했다고 거절"}, {"name": "대서지역아동센터", "address": "대구광역시 서구 통학로18길 10 (평리동)", "phone": "053-291-9494", "cat": "올해 해서 안 함", "reason": "올해 해서 안 한다", "memo": "7/23 전화 시도, 연결 안 됨 · 이미 치료받아서 안한다고함, 센터 안한다고함"}, {"name": "어깨동무지역아동센터", "address": "대구광역시 서구 통학로15길 23 (평리동)", "phone": "053-295-0929", "cat": "올해 해서 안 함", "reason": "올해 해서 안 한다", "memo": "이미 했다고 해서 안해도 된다고 하심"}, {"name": "햇살지역아동센터", "address": "대구광역시 동구 동촌로46길 21 (방촌동, 2층)", "phone": "053-983-9361", "cat": "담당자와 연락중", "reason": "담당자와 연락중", "memo": "동구 지점 — PDF의 햇살은 서구 지점이라 별개"}, {"name": "한빛지역아동센터", "address": "대구광역시 달성군 화원읍 성화로 4길 8", "phone": "053-634-7178", "cat": "담당자와 연락중", "reason": "원장님께 말씀하고 다시 전화줌", "memo": "달성군 지점 — 남구 한빛(방문한 곳)과 별개"}];
+/* One center can sit in several lists (an excluded row that is also
+   visited, on hold or impossible). Two entries are the same center when
+   the name matches and they share a phone number, or both have none, so
+   same-name branches (한빛 남구/달성군, 햇살 서구/동구, 동심 서구/북구)
+   stay apart without a per-name exception. */
+function phones(s){ return (s||"").split("/").map(function(p){ return p.replace(/\D/g,""); }).filter(Boolean); }
+function sameCenter(a,b){
+  if(a.name!==b.name) return false;
+  var pa = phones(a.phone), pb = phones(b.phone);
+  if(!pa.length && !pb.length) return true;
+  return pa.some(function(p){ return pb.indexOf(p)>-1; });
+}
+function findSame(list,e){ for(var i=0;i<list.length;i++){ if(sameCenter(list[i],e)) return list[i]; } return null; }
+function isOnhold(e){ return !!findSame(ONHOLD,e); }
+function isVisitedExcluded(e){ return !!findSame(VISITED,e); }
+function isBanned(e){ return !!findSame(BANNED,e); }
+function isGroup5(e){ return !!findSame(GROUP5,e); }
+function isNonCenter(e){ return (e.note||"").indexOf("비센터")===0; }
+function onholdReason(e){ var h = findSame(ONHOLD,e); return h ? h.reason||"" : ""; }
+function bannedReason(e){ var b = findSame(BANNED,e); return b ? b.reason||"" : ""; }
+/* The excluded tab is every center off the calling list: the EXCLUDED
+   rows plus visited and on-hold centers that have no row there (안심,
+   and the 배정센터 on hold), so its 방문한 곳 · 보류 counts match the
+   방문 · 보류 tabs. */
+var EXC_ROWS = EXCLUDED.concat(
+  VISITED.filter(function(v){ return !findSame(EXCLUDED,v); }).map(function(v){
+    return {name:v.name, source:"방문", note:isNonCenter(v)?v.note:"", address:v.address||"", phone:v.phone||"", memo:v.memo||""};
+  }),
+  ONHOLD.filter(function(h){ return !findSame(EXCLUDED,h); }).map(function(h){
+    return {name:h.name, source:"보류", note:"", address:h.address||"", phone:h.phone||"", memo:h.memo && h.memo!==h.reason ? h.memo : ""};
+  })
+);
+var DISTRICTS = ["전체","중구","동구","서구","남구","북구","수성구","달서구","달성군"];
+var SOURCES = ["전체","다른 조 공식배정","다른 조 방문","전화 연락","직접 제외","방문한 곳","보류","불가능"];
+/* A row's source category. Visited, on-hold and impossible rows carry
+   their own status badge instead, so they get none here. */
+function excCategory(e){
+  if(isVisitedExcluded(e)||isOnhold(e)||isBanned(e)) return "";
+  if(e.name==="범물지역아동센터") return "직접 제외";
+  if((e.note||"").indexOf("다른 조 배정")>-1) return "다른 조 공식배정";
+  if(e.source==="전화 연락") return "전화 연락";
+  return e.source==="PDF" ? "다른 조 공식배정" : "다른 조 방문";
+}
+/* One test per excluded-tab chip, used for both the chip count and the
+   filter, so the two cannot disagree. */
+function excMatches(e,src){
+  if(src==="전체") return true;
+  if(src==="방문한 곳") return isVisitedExcluded(e);
+  if(src==="보류") return isOnhold(e);
+  if(src==="불가능") return isBanned(e);
+  if(src==="비센터") return isNonCenter(e);
+  return excCategory(e)===src;
+}
+/* A phone number shared by two differently named centers means one of
+   them is wrong; the card says so before the call. */
+var PHONE_LISTS = [["후보",CANDIDATES],["배정센터",GROUP5],["방문",VISITED],["보류",ONHOLD],["제외 목록",EXCLUDED]];
+function phoneClash(e){
+  var mine = phones(e.phone), hits = [];
+  if(!mine.length) return "";
+  PHONE_LISTS.forEach(function(pl){
+    pl[1].forEach(function(o){
+      if(o.name===e.name) return;
+      if(!phones(o.phone).some(function(p){ return mine.indexOf(p)>-1; })) return;
+      var s = pl[0]+" "+o.name;
+      if(hits.indexOf(s)<0) hits.push(s);
+    });
+  });
+  return hits.length ? "같은 번호: "+hits.join(", ")+" — 번호 확인 필요" : "";
+}
+var view = "cand", district = "전체", source = "전체", visitmonth = "전체", visitorder = "최근순", holdfilter = "전체", updmonth = "전체", updorder = "최근순";
+var q = document.getElementById("q"), chipsCand = document.getElementById("chips-cand"), chipsExc = document.getElementById("chips-exc");
+
+function esc(s){return s.replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return s.replace(/[\s-]/g,"").toLowerCase()}
+var PHONE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
+
+function callBtn(c){
+  return c.phone
+    ? '<a class="btn call" href="tel:'+c.phone.replace(/-/g,"")+'" aria-label="전화 '+esc(c.phone)+'">'+PHONE_ICON+esc(c.phone)+"</a>"
+    : '<span class="btn disabled">전화 미확인</span>';
+}
+function copyBtn(c){
+  return c.address
+    ? '<button class="btn" data-copy="'+esc(c.address)+'">주소 복사</button>'
+    : '<span class="btn disabled">주소 미확인</span>';
+}
+function flagLines(notes){
+  return notes.filter(Boolean).map(function(t){ return '<p class="flag">'+esc(t)+"</p>"; }).join("");
+}
+
+/* Address copy: one delegated handler for every [data-copy] button. The
+   toast reports the real result: the Clipboard API first, then the older
+   execCommand path (in-app browsers often block the first); when both
+   fail it says so instead of claiming success. One timer, reset on each
+   press, so a quick second press keeps its own toast up. */
+var toastTimer = 0;
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+}
+function legacyCopy(text){
+  var prev = document.activeElement, ta = document.createElement("textarea"), ok = false;
+  ta.value = text;
+  ta.setAttribute("readonly","");
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  try { ok = document.execCommand("copy"); } catch(err) { ok = false; }
+  document.body.removeChild(ta);
+  if(prev && prev.focus) prev.focus();
+  return ok;
+}
+function copyText(text){
+  var done = function(ok){ showToast(ok ? "주소를 복사했어요" : "복사하지 못했어요"); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(legacyCopy(text)); });
+  } else {
+    done(legacyCopy(text));
+  }
+}
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest ? ev.target.closest("[data-copy]") : null;
+  if(b) copyText(b.dataset.copy);
+});
+
+/* Month chips and headings use a YYYYMM key, so a new January sorts after
+   December; the year shows in the label only when the list spans two. */
+function monthKeys(list, partsFn, order){
+  var keys = [];
+  list.forEach(function(c){ var k = partsFn(c).ym; if(k && keys.indexOf(k)<0) keys.push(k); });
+  keys.sort(function(a,b){ return order==="최근순" ? b-a : a-b; });
+  return keys;
+}
+function multiYear(keys){ for(var i=1;i<keys.length;i++){ if(Math.floor(keys[i]/100)!==Math.floor(keys[0]/100)) return true; } return false; }
+function ymLabel(ym, multi){ return (multi ? Math.floor(ym/100)+"년 " : "") + (ym%100) + "월"; }
+function orderChips(attr, active){
+  return '<span class="sep" aria-hidden="true"></span>'
+    + ["최근순","오래된순"].map(function(o){
+      return '<button class="chip" '+attr+'="'+esc(o)+'" aria-pressed="'+(o===active)+'">'+esc(o)+"</button>";
+    }).join("");
+}
+
+function renderChips(){
+  /* Classifier chips sit below the toolbar underline (under the search
+     field), inside each view after its count — same layout as the
+     recent-updates / visited / on-hold tabs. */
+  var chips = view==="exc" ? chipsExc : chipsCand;
+  (view==="exc" ? chipsCand : chipsExc).innerHTML = "";
+  if(view!=="cand" && view!=="exc"){ chipsCand.innerHTML=""; chipsExc.innerHTML=""; return; }
+  chips.className = "chips" + (view==="exc" ? " exc" : "");
+  var list = view==="cand" ? DISTRICTS : SOURCES;
+  var active = view==="cand" ? district : source;
+  chips.innerHTML = list.map(function(c){
+    var n = "";
+    if(view==="cand" && c!=="전체") n = " " + CANDIDATES.filter(function(x){return x.district===c}).length;
+    if(view==="exc" && c!=="전체") n = " " + EXC_ROWS.filter(function(x){return excMatches(x,c)}).length;
+    return '<button class="chip" data-v="'+esc(c)+'" aria-pressed="'+(c===active)+'">'+esc(c)+n+"</button>";
+  }).join("");
+  Array.prototype.forEach.call(chips.children,function(b){
+    b.onclick=function(){ if(view==="cand") district=b.dataset.v; else source=b.dataset.v; render(); };
+  });
+}
+
+function renderCand(){
+  var needle = norm(q.value.trim());
+  var rows = CANDIDATES.filter(function(c){
+    if(district!=="전체" && c.district!==district) return false;
+    if(!needle) return true;
+    return norm(c.name+" "+c.district+" "+c.address+" "+c.phone+" "+(c.memo||"")+" "+(c.flag||"")+(c.unverified?" 공식미확인":"")).indexOf(needle)>-1;
+  });
+  document.getElementById("cand-count").textContent = rows.length+"곳";
+  document.getElementById("cand-empty").hidden = rows.length>0;
+  document.getElementById("cand-grid").innerHTML = rows.map(function(c){
+    return '<article class="card"><h3>'+esc(c.name)+(c.unverified?'<span class="badge unverified">공식미확인</span>':"")+"</h3>"
+      + '<p class="addr">'+(c.address?esc(c.address):"주소 미확인")+"</p>"
+      + flagLines([c.flag && c.flag!==c.memo ? c.flag : "", phoneClash(c)])
+      + (c.memo?'<div class="memo">'+esc(c.memo)+"</div>":"")
+      + '<div class="actions">'+callBtn(c)+copyBtn(c)+"</div></article>";
+  }).join("");
+}
+
+function renderG5(){
+  var needle = norm(q.value.trim());
+  var rows = GROUP5.filter(function(c){
+    if(!needle) return true;
+    var hold = findSame(ONHOLD,c);
+    return norm(c.name+" "+c.formal+" "+c.address+" "+c.phone+" "+c.memo+(hold?" 보류 "+hold.cat+" "+hold.reason:"")).indexOf(needle)>-1;
+  });
+  document.getElementById("g5-count").textContent = rows.length+"곳";
+  document.getElementById("g5-empty").hidden = rows.length>0;
+  document.getElementById("g5-grid").innerHTML = rows.map(function(c){
+    var hold = findSame(ONHOLD,c);
+    return '<article class="card g5"><h3>'+esc(c.name)+'<span class="badge g5">배정센터 · 5조</span>'+(hold?'<span class="badge hold">보류 · '+esc(hold.cat)+"</span>":"")+"</h3>"
+      + '<p class="addr">'+(c.address?esc(c.address):"주소 미확인")+"</p>"
+      + (c.formal?'<p class="addr">'+esc(c.formal)+"</p>":"")
+      + flagLines([phoneClash(c)])
+      + '<div class="memo">'+esc(hold ? "보류 · "+hold.reason+(c.memo && c.memo!==hold.reason ? " · "+c.memo : "") : c.memo)+"</div>"
+      + '<div class="actions">'+callBtn(c)+copyBtn(c)+"</div></article>";
+  }).join("");
+}
+
+/* 방문 when strings ("10/14 15:30 방문 · 23명") carry no year. VISITED is
+   kept in visit order, so the year starts at VISIT_START_YEAR and steps
+   up whenever the month goes backwards (12/… then 1/…); a when written
+   as "2027/1/15 방문" sets the year explicitly. */
+var VISIT_START_YEAR = 2026;
+var VISIT_RE = /^(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}:\d{2}))?\s*방문(\s*완료)?\s*(?:·\s*(.*))?$/;
+var VISIT_YEARS = (function(){
+  var y = VISIT_START_YEAR, prev = 0;
+  return VISITED.map(function(c){
+    var m = VISIT_RE.exec(c.when||"");
+    if(!m) return y;
+    var mo = +m[2];
+    if(m[1]) y = +m[1]; else if(prev && mo<prev) y++;
+    prev = mo;
+    return y;
+  });
+})();
+function visitParts(c){
+  var m = VISIT_RE.exec(c.when||"");
+  if(!m) return {year:0, month:0, day:0, ym:0, time:"", detail:c.when||"", key:0};
+  var year = VISIT_YEARS[VISITED.indexOf(c)] || VISIT_START_YEAR, month = +m[2], day = +m[3], mins = 0;
+  if(m[4]){ var t=m[4].split(":"); mins=(+t[0])*60+(+t[1]); }
+  var ym = year*100+month;
+  return {year:year, month:month, day:day, ym:ym, time:m[4]||"", detail:m[6]||(m[5]?"방문 완료":""), key:(ym*100+day)*1440+mins};
+}
+function renderVisit(){
+  var keys = monthKeys(VISITED, visitParts, visitorder), multi = multiYear(keys);
+  document.getElementById("visit-summary").innerHTML =
+    [{k:"전체", label:"전체", n:VISITED.length}].concat(keys.map(function(k){
+      return {k:String(k), label:ymLabel(k,multi), n:VISITED.filter(function(x){return visitParts(x).ym===k}).length};
+    })).map(function(c){
+      return '<button class="chip" data-visit-month="'+esc(c.k)+'" aria-pressed="'+(c.k===visitmonth)+'">'+esc(c.label)+" "+c.n+"</button>";
+    }).join("")
+    + orderChips("data-visit-order", visitorder);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-visit-month]"),function(b){
+    b.onclick=function(){ visitmonth=b.dataset.visitMonth; renderVisit(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-visit-order]"),function(b){
+    b.onclick=function(){ visitorder=b.dataset.visitOrder; renderVisit(); };
+  });
+  var needle = norm(q.value.trim());
+  var rows = VISITED.filter(function(c){
+    if(visitmonth!=="전체" && String(visitParts(c).ym)!==visitmonth) return false;
+    if(!needle) return true;
+    return norm(c.name+" "+c.when+" "+c.address+" "+c.phone+" "+(c.memo||"")+(isBanned(c)?" 불가능":"")).indexOf(needle)>-1;
+  }).slice().sort(function(a,b){
+    var d = visitParts(a).key - visitParts(b).key;
+    return visitorder==="최근순" ? -d : d;
+  });
+  document.getElementById("visit-count").textContent = rows.length+"곳"+(visitmonth!=="전체"?" · "+ymLabel(+visitmonth,multi):"")+" · "+visitorder;
+  document.getElementById("visit-empty").hidden = rows.length>0;
+  var lastYm = 0;
+  document.getElementById("visit-log").innerHTML = rows.map(function(c){
+    var v = visitParts(c), head = "", banned = isBanned(c);
+    if(v.ym && v.ym!==lastYm){ head = '<div class="visit-month">'+ymLabel(v.ym,multi)+"</div>"; lastYm = v.ym; }
+    return head + '<div class="visit-row"><div class="visit-when"><b>'+(v.month?v.month+"/"+v.day:"")+"</b>"+(v.time?"<span>"+esc(v.time)+"</span>":"")+"</div>"
+      + '<article class="visit-card'+(banned?" ban":"")+'"><h3>'+esc(c.name)
+      + (v.detail?'<span class="visit-detail">'+esc(v.detail)+"</span>":"")
+      + (banned?'<span class="badge ban">불가능</span>':"")+"</h3>"
+      + '<p class="visit-meta">'+(c.address?esc(c.address):"주소 미확인")+"</p>"
+      + flagLines([phoneClash(c)])
+      + (c.memo?'<p class="visit-note">'+esc(c.memo)+"</p>":"")
+      + '<div class="visit-actions">'+callBtn(c)+copyBtn(c)+"</div></article></div>";
+  }).join("");
+}
+function renderHold(){
+  var cats = ["전체","담당자와 연락중","올해 해서 안 함"];
+  document.getElementById("hold-summary").innerHTML = cats.map(function(c){
+    var n = c==="전체" ? ONHOLD.length : ONHOLD.filter(function(x){return x.cat===c}).length;
+    return '<button class="chip" data-hold-cat="'+esc(c)+'" aria-pressed="'+(c===holdfilter)+'">'+esc(c)+" "+n+"</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-hold-cat]"),function(b){
+    b.onclick=function(){ holdfilter=b.dataset.holdCat; renderHold(); };
+  });
+  var needle = norm(q.value.trim());
+  var rows = ONHOLD.filter(function(c){
+    if(holdfilter!=="전체" && c.cat!==holdfilter) return false;
+    if(!needle) return true;
+    return norm(c.name+" 보류 "+c.cat+" "+c.reason+" "+c.address+" "+c.phone+" "+c.memo).indexOf(needle)>-1;
+  });
+  document.getElementById("hold-count").textContent = rows.length+"곳";
+  document.getElementById("hold-empty").hidden = rows.length>0;
+  document.getElementById("hold-grid").innerHTML = rows.map(function(c){
+    return '<article class="card hold"><h3>'+esc(c.name)+'<span class="badge hold">보류 · '+esc(c.cat)+"</span></h3>"
+      + '<p class="addr">'+(c.address?esc(c.address):"주소 미확인")+"</p>"
+      + flagLines([phoneClash(c)])
+      + '<div class="memo">'+esc(c.reason)+(c.memo && c.memo!==c.reason ? " · "+esc(c.memo) : "")+"</div>"
+      + '<div class="actions">'+callBtn(c)+copyBtn(c)+"</div></article>";
+  }).join("");
+}
+function renderExc(){
+  var needle = norm(q.value.trim());
+  var rows = EXC_ROWS.filter(function(e){
+    if(!excMatches(e,source)) return false;
+    if(!needle) return true;
+    return norm(e.name+" "+excCategory(e)+" "+e.note+" "+(e.memo||"")+" "+e.address+" "+e.phone+(e.unverified?" 공식미확인":"")+(isVisitedExcluded(e)?" 방문한곳 직접찾아서간곳":"")+(isOnhold(e)?" 보류 "+onholdReason(e):"")+(isBanned(e)?" 불가능 "+bannedReason(e):"")+(isGroup5(e)?" 배정센터":"")).indexOf(needle)>-1;
+  });
+  document.getElementById("exc-count").textContent = rows.length+"건";
+  document.getElementById("exc-empty").hidden = rows.length>0;
+  document.getElementById("exc-list").innerHTML = rows.map(function(e){
+    var cat = excCategory(e), clash = phoneClash(e);
+    return '<div class="exrow"><b>'+esc(e.name)+"</b>"+(cat?'<span class="src">'+esc(cat)+"</span>":"")+(e.unverified?'<span class="src unverified">공식미확인</span>':"")
+      + (isGroup5(e)?'<span class="src g5">배정센터</span>':"")
+      + (isVisitedExcluded(e)?'<span class="src visit">방문한 곳</span>':"")
+      + (isOnhold(e)?'<span class="src hold">보류</span>':"")
+      + (isBanned(e)?'<span class="src ban">불가능</span>':"")
+      + (isNonCenter(e)?'<span class="src non">비센터</span>':"")
+      + (onholdReason(e)?'<span class="note">이유: '+esc(onholdReason(e))+"</span>":"")
+      + (bannedReason(e)?'<span class="note">이유: '+esc(bannedReason(e))+"</span>":"")
+      + ((e.address||e.phone)?'<span class="exmeta">'+esc([e.address,e.phone].filter(Boolean).join(" · "))+"</span>":"")
+      + (e.memo?'<span class="exmeta">사유: '+esc(e.memo)+"</span>":"")
+      + (clash?'<span class="exmeta flag">'+esc(clash)+"</span>":"")
+      + "</div>";
+  }).join("");
+}
+
+var UPDATES = [
+  {"date":"2026-12-11","name":"비산지역아동센터","result":"다른조방문","reason":""},
+  {"date":"2026-12-11","name":"달성군 한빛지역아동센터","result":"보류","reason":"원장님께 말씀하고 다시 전화줌"},
+  {"date":"2026-12-11","name":"베스트지역아동센터","result":"불가능","reason":"외부활동 어렵다"},
+  {"date":"2026-12-11","name":"햇살지역아동센터","result":"보류","reason":"담당자와 연락중"},
+  {"date":"2026-12-11","name":"늘푸른지역아동센터","result":"불가능","reason":"동구보건소 검진"},
+  {"date":"2026-12-11","name":"꿈터지역아동센터","result":"전화 안 받음","reason":""},
+  {"date":"2026-12-11","name":"비산지역아동센터","result":"전화기 이상","reason":"전화는 받는데 이상한 소리만 들림"},
+  {"date":"2026-12-10","name":"동심지역아동센터 서구 지점","result":"불가능","reason":"아이들 이동 문제"},
+  {"date":"2026-12-10","name":"도담지역아동센터","result":"불가능","reason":"아이들 이동 문제"},
+  {"date":"2026-12-10","name":"우리글터지역아동센터","result":"다른조방문","reason":""}
+];
+function updParts(c){
+  var p = (c.date||"").split("-"), y = +p[0]||0, m = +p[1]||0, d = +p[2]||0;
+  return {year:y, month:m, day:d, ym:y*100+m, key:y*10000+m*100+d};
+}
+/* One center changed twice on the same date is a single update item:
+   entries sharing a date and center name merge into one card carrying
+   every result (and reason), so counts count centers, not entries. */
+function mergedUpdates(){
+  var out = [], byKey = {};
+  UPDATES.forEach(function(c){
+    var key = c.date+"\n"+c.name, m = byKey[key];
+    if(!m){ m = byKey[key] = {date:c.date, name:c.name, items:[]}; out.push(m); }
+    var dup = m.items.some(function(it){ return it.result===c.result && it.reason===c.reason; });
+    if(!dup) m.items.push({result:c.result, reason:c.reason});
+  });
+  return out;
+}
+function updTone(result){
+  return /다른조|다른 조|불가능|전화 연락|직접 제외|제외/.test(result) ? " ban"
+    : result==="보류" ? " hold"
+    : /방문/.test(result) ? " visit"
+    : /배정/.test(result) ? " g5"
+    : result==="비센터" ? " non" : "";
+}
+/* The 업데이트 tab count is only today's changed centers (merged),
+   not the whole log: it recounts from the viewer's local date on load
+   and whenever the update tab renders, so it rolls over to 0건 the
+   next day. */
+function renderUpdTabCount(){
+  var now = new Date(), key = now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+  var n = mergedUpdates().filter(function(c){ return updParts(c).key===key; }).length;
+  document.getElementById("tab-upd-count").textContent = n+"건";
+}
+/* Every tab count comes from the data it labels, so editing a list
+   cannot leave a stale number in the tab row. */
+function renderTabCounts(){
+  document.getElementById("tab-cand-count").textContent = CANDIDATES.length+"곳";
+  document.getElementById("tab-g5-count").textContent = GROUP5.length+"곳";
+  document.getElementById("tab-visit-count").textContent = VISITED.length+"곳";
+  document.getElementById("tab-hold-count").textContent = ONHOLD.length+"곳";
+  document.getElementById("tab-exc-count").textContent = EXC_ROWS.length+"건";
+  renderUpdTabCount();
+}
+renderTabCounts();
+function renderUpd(){
+  renderUpdTabCount();
+  var all = mergedUpdates();
+  var keys = monthKeys(all, updParts, updorder), multi = multiYear(keys);
+  document.getElementById("upd-summary").innerHTML =
+    [{k:"전체", label:"전체", n:all.length}].concat(keys.map(function(k){
+      return {k:String(k), label:ymLabel(k,multi), n:all.filter(function(x){return updParts(x).ym===k}).length};
+    })).map(function(c){
+      return '<button class="chip" data-upd-month="'+esc(c.k)+'" aria-pressed="'+(c.k===updmonth)+'">'+esc(c.label)+" "+c.n+"</button>";
+    }).join("")
+    + orderChips("data-upd-order", updorder);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-upd-month]"),function(b){
+    b.onclick=function(){ updmonth=b.dataset.updMonth; renderUpd(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-upd-order]"),function(b){
+    b.onclick=function(){ updorder=b.dataset.updOrder; renderUpd(); };
+  });
+  var needle = norm(q.value.trim());
+  var rows = all.filter(function(c){
+    if(updmonth!=="전체" && String(updParts(c).ym)!==updmonth) return false;
+    if(!needle) return true;
+    var v = updParts(c);
+    var hay = c.date+" "+v.month+"/"+v.day+" "+v.month+"월 "+v.day+"일 "+c.name+" "
+      + c.items.map(function(it){ return it.result+" "+it.reason; }).join(" ");
+    return norm(hay).indexOf(needle)>-1;
+  }).slice().sort(function(a,b){
+    var d = updParts(a).key - updParts(b).key;
+    return updorder==="최근순" ? -d : d;
+  });
+  document.getElementById("upd-count").textContent = rows.length+"건"+(updmonth!=="전체"?" · "+ymLabel(+updmonth,multi):"")+" · "+updorder;
+  document.getElementById("upd-empty").hidden = rows.length>0;
+  /* Left date column: the date shows only beside the first card of
+     each date; the same date's other rows leave the column blank. */
+  var lastKey = 0;
+  document.getElementById("upd-log").innerHTML = rows.map(function(c){
+    var v = updParts(c), when = "";
+    if(v.key && v.key!==lastKey){
+      when = v.month+"/"+v.day;
+      lastKey = v.key;
+    }
+    var badges = c.items.map(function(it){
+      return '<span class="upd-detail'+updTone(it.result)+'">'+esc(it.result)+"</span>";
+    }).join('<span class="upd-sep" aria-hidden="true">·</span>');
+    var reasons = [];
+    c.items.forEach(function(it){ if(it.reason && reasons.indexOf(it.reason)<0) reasons.push(it.reason); });
+    return '<div class="upd-row"><div class="upd-when">'+(when?"<b>"+when+"</b>":"")+"</div>"
+      + '<article class="upd-card"><h3>'+esc(c.name)+badges+"</h3>"
+      + reasons.map(function(r){ return '<p class="upd-note">'+esc(r)+"</p>"; }).join("")
+      + "</article></div>";
+  }).join("");
+}
+function render(){ renderChips(); if(view==="cand") renderCand(); else if(view==="g5") renderG5(); else if(view==="visit") renderVisit(); else if(view==="hold") renderHold(); else if(view==="upd") renderUpd(); else renderExc(); }
+var TAB_ORDER = ["cand","g5","visit","hold","exc","upd"];
+function setView(v){
+  view = v;
+  TAB_ORDER.forEach(function(t){
+    var tab = document.getElementById("tab-"+t), on = t===v;
+    tab.setAttribute("aria-selected", on);
+    tab.tabIndex = on ? 0 : -1;
+    document.getElementById("view-"+t).hidden = !on;
+  });
+  render();
+}
+TAB_ORDER.forEach(function(t){ document.getElementById("tab-"+t).onclick = function(){ setView(t); }; });
+/* Tab keys: only the selected tab is in the Tab order; the arrow keys move
+   to the next or previous tab (wrapping) and select it, Home/End jump to
+   the first or last. */
+document.querySelector(".tabs").addEventListener("keydown", function(ev){
+  var i = TAB_ORDER.indexOf((document.activeElement.id||"").replace("tab-","")), n = TAB_ORDER.length, next = -1;
+  if(i<0) return;
+  if(ev.key==="ArrowRight") next = (i+1)%n;
+  else if(ev.key==="ArrowLeft") next = (i-1+n)%n;
+  else if(ev.key==="Home") next = 0;
+  else if(ev.key==="End") next = n-1;
+  if(next<0) return;
+  ev.preventDefault();
+  setView(TAB_ORDER[next]);
+  document.getElementById("tab-"+TAB_ORDER[next]).focus();
+});
+q.addEventListener("input",render);
+render();
+
+/* Continuous-corner clip paths (see the --corner tokens in the stylesheet).
+   Safari has no corner-shape yet, so the curve is drawn per element size with
+   clip-path: path(), which iOS Safari has supported since 13. The fill is
+   painted by an ::after layer inset by the hairline width and clipped to
+   the same curve shrunk by that width, over a ::before silhouette in the
+   edge color, so the hairline follows the corner at an even thickness. */
+(function(){
+  if(!window.ResizeObserver || !window.MutationObserver) return;
+  if(window.CSS && CSS.supports && !CSS.supports('clip-path','path("M0 0H2V2H0Z")')) return;
+  var SEL = ".tab,.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note";
+  if(q.parentNode && !q.parentNode.classList.contains("search-wrap")){
+    var wrap = document.createElement("div");
+    wrap.className = "search-wrap";
+    q.parentNode.insertBefore(wrap, q);
+    wrap.appendChild(q);
+  }
+  function cornerPath(w, h, a){
+    a = Math.min(a, w/2, h/2);
+    var seg = 18, pts = [];
+    function pt(x, y){ pts.push((Math.round(x*10)/10) + " " + (Math.round(y*10)/10)); }
+    function corner(cx, cy, from){
+      for(var i = 1; i <= seg; i++){
+        var t = from + (Math.PI/2) * (i/seg), c = Math.cos(t), s = Math.sin(t);
+        pt(cx + a * Math.pow(Math.abs(c), 0.58) * (c < 0 ? -1 : 1),
+           cy + a * Math.pow(Math.abs(s), 0.58) * (s < 0 ? -1 : 1));
+      }
+    }
+    pt(a, 0); pt(w-a, 0);
+    corner(w-a, a, -Math.PI/2);
+    pt(w, h-a);
+    corner(w-a, h-a, 0);
+    pt(a, h);
+    corner(a, h-a, Math.PI/2);
+    pt(0, a);
+    corner(a, a, Math.PI);
+    return "M" + pts.join("L") + "Z";
+  }
+  function apply(el){
+    var w = el.offsetWidth, h = el.offsetHeight;
+    if(!w || !h) return;
+    var cs = getComputedStyle(el);
+    var a = parseFloat(cs.getPropertyValue("--corner"));
+    if(!a) return;
+    var e = parseFloat(cs.getPropertyValue("--edge-w")) || 1;
+    var key = w + "x" + h + "x" + a + "x" + e;
+    if(el.__cornerKey === key) return;
+    el.__cornerKey = key;
+    el.style.setProperty("--clip", 'path("' + cornerPath(w, h, a) + '")');
+    el.style.setProperty("--clip-in", 'path("' + cornerPath(w - 2*e, h - 2*e, Math.max(a - e, 2)) + '")');
+    el.classList.add("smooth");
+  }
+  var ro = new ResizeObserver(function(entries){
+    entries.forEach(function(e){ apply(e.target); });
+  });
+  function collect(node, fn){
+    if(!node || node.nodeType !== 1) return;
+    if(node.matches && node.matches(SEL)) fn(node);
+    if(node.querySelectorAll) Array.prototype.forEach.call(node.querySelectorAll(SEL), fn);
+  }
+  function observe(node){ collect(node, function(el){ ro.observe(el); }); }
+  observe(document.body);
+  var mo = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      Array.prototype.forEach.call(m.removedNodes, function(n){
+        collect(n, function(el){ ro.unobserve(el); });
+      });
+      Array.prototype.forEach.call(m.addedNodes, observe);
+    });
+  });
+  mo.observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+</body>
+</html>
