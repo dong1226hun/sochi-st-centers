@@ -43,13 +43,15 @@ button,input{min-height:44px;font:inherit}
    continuous corner drawn by the corner script (it is a .btn), no edge
    line (edge = fill = surface) and the same soft neutral shadow. It is
    sized to the title, not the search field: 34px tall with a 12px
-   corner, the same corner-to-height proportion as the search field.
+   corner, the same corner-to-height proportion as the search field. Both pages' buttons share one width, room for the longer label
+   (아동센터: four 1em Hangul glyphs + 12px padding x2 + 14px icon + 5px
+   gap), so 비센터 and 아동센터 are the same size.
    The title row sits one layer above the sticky toolbar (z-index 6
    over 5): the toolbar paints the page background and would otherwise
    cut off the lower half of the button's shadow. */
 .title-row{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 0}
 .title-row .page-title{margin:0;min-width:0}
-.title-row .btn.switch-btn{--corner:12px;--fill:var(--surface);--edge:var(--surface);flex:none;gap:5px;min-height:34px;padding:0 12px;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:var(--card-shadow);transition:box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.title-row .btn.switch-btn{--corner:12px;--fill:var(--surface);--edge:var(--surface);flex:none;gap:5px;min-height:34px;min-width:calc(4em + 43px);padding:0 12px;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:var(--card-shadow);transition:box-shadow .15s;-webkit-tap-highlight-color:transparent}
 .title-row .btn.switch-btn.smooth{box-shadow:var(--card-shadow)}
 .title-row .btn.switch-btn:hover,.title-row .btn.switch-btn.smooth:hover{--fill:var(--surface);--edge:var(--surface);box-shadow:var(--card-shadow-hover)}
 .title-row .btn.switch-btn svg{width:14px;height:14px;flex:none}
