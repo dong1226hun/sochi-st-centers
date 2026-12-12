@@ -39,13 +39,18 @@ button,input{min-height:44px;font:inherit}
 .page-title{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:2px 2px 0}
 @media(max-width:640px){.page-title{font-size:20px}}
 /* Page switch: a button to the right of the title that opens the other
-   list (아동센터 <-> 비센터). It is a .btn, so it takes the same
-   continuous corner, hairline edge, fill and hover as the call and
-   copy buttons on the cards; only its width and height are its own. */
+   list (아동센터 <-> 비센터). It wears the search field's look, so the
+   two controls at the top read as one set: the same 16px continuous
+   corner (drawn by the corner script, since it is a .btn), no edge line
+   (edge = fill = surface), the same soft neutral shadow, and the
+   search field's 47px height. */
 .title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 0}
 .title-row .page-title{margin:0;min-width:0}
-.btn.switch-btn{flex:none;gap:6px;min-height:40px;padding:0 14px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.btn.switch-btn svg{width:16px;height:16px;flex:none}
+.title-row .btn.switch-btn{--corner:16px;--fill:var(--surface);--edge:var(--surface);flex:none;gap:6px;min-height:47px;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:var(--card-shadow);transition:box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.title-row .btn.switch-btn.smooth{box-shadow:var(--card-shadow)}
+.title-row .btn.switch-btn:hover,.title-row .btn.switch-btn.smooth:hover{--fill:var(--surface);--edge:var(--surface);box-shadow:var(--card-shadow-hover)}
+.title-row .btn.switch-btn svg{width:16px;height:16px;flex:none}
+@media(prefers-reduced-motion:reduce){.title-row .btn.switch-btn{transition:none}}
 @media(max-width:860px){.stats{grid-template-columns:repeat(3,1fr)}}
 .toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
