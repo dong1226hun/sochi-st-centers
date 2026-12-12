@@ -10,76 +10,278 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f6f6f8;--surface:#fff;--ink:#23242a;--muted:#63646e;--line:#e5e5ea;--line-strong:#c9c9d2;--chip:#efeff2;--chip-bg:#fff;--chip-bg-hover:#f0f0f3;--chip-ink:#3f4048;--chip-on-bg:#d9d9e0;--chip-on-ink:#23242a;--shadow:0 1px 2px rgba(35,36,42,.05);--card-shadow:0 1px 3px rgba(35,36,42,.06),0 8px 20px rgba(35,36,42,.05);--card-shadow-hover:0 2px 4px rgba(35,36,42,.08),0 10px 24px rgba(35,36,42,.07);--accent:#2760d8;--on-accent:#fff;--accent-soft:#e4eaf6;--accent-ink:#183d8b;--assign:#2760d8;--on-assign:#fff;--assign-soft:#e4eaf6;--assign-ink:#2760d8;--visit:#208646;--on-visit:#fff;--visit-soft:#e6f4eb;--visit-ink:#1b7e3f;--amber:#cca01f;--on-amber:#2a2208;--amber-soft:#f4f0e1;--amber-ink:#7d6317;--ban:#c72424;--on-ban:#fff;--ban-soft:#f6e4e4;--ban-ink:#8b1818;--upd:#2760d8;--on-upd:#fff;--upd-soft:#e4eaf6;--upd-ink:#183d8b;--exc:#26272b;--on-exc:#fff;--non:#7345c4;--gray-badge:#e9e9ec;--gray-badge-ink:#6e6e73}
-/* Dark mode: the main blue (--accent/--assign/--upd) is exactly the
-   light-mode value, so the tab underline and call buttons match. The
-   badge pairs do not copy light mode: a light --accent-soft ground would
-   sit beside each center name as a glowing near-white pill, so the soft
-   ground is a dark blue tint with light blue ink, the same arrangement
-   the visit/ban/amber badges already use here.
-   Card shadows are transparent here: a black box-shadow on the near-black
-   background adds nothing, and its silhouette follows the circular
-   border-radius rather than the continuous-corner clip. The card edge
-   layer also matches the fill (below) instead of the light --line rim,
-   which read as a pale white outline at the corners; the surface fill
-   against the near-black background carries the separation. */
-@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--surface:#1e1e1e;--ink:#f2f2f2;--muted:#a8a8a8;--line:#383838;--line-strong:#555555;--chip:#2b2b2b;--chip-bg:#1e1e1e;--chip-bg-hover:#282828;--chip-ink:#d8d8d8;--chip-on-bg:#3d3d3d;--chip-on-ink:#f2f2f2;--shadow:0 0 0 rgba(0,0,0,0);--card-shadow:0 0 0 rgba(0,0,0,0);--card-shadow-hover:0 0 0 rgba(0,0,0,0);--accent:#2760d8;--on-accent:#fff;--accent-soft:#22304f;--accent-ink:#a6bbe8;--assign:#2760d8;--on-assign:#fff;--assign-soft:#22304f;--assign-ink:#a6bbe8;--visit:#45c473;--on-visit:#0f2417;--visit-soft:#1d3a27;--visit-ink:#a6e8be;--amber:#e0b73e;--on-amber:#2a2208;--amber-soft:#3d3319;--amber-ink:#e8d8a6;--ban:#de6d6d;--on-ban:#2c1212;--ban-soft:#3d1e1e;--ban-ink:#e8a6a6;--upd:#2760d8;--on-upd:#fff;--upd-soft:#22304f;--upd-ink:#a6bbe8;--exc:#e5e5e5;--on-exc:#171717;--non:#ae94db;--gray-badge:#26262a;--gray-badge-ink:#a1a1a6}}
-/* Pseudo-elements need box-sizing named explicitly: a bare * does not
-   match ::before/::after, so without this the timeline dots render
-   content-box in a plain browser (12px + 2.5px borders = 17px, off the
-   line) while a host page that injects its own reset masks it. */
-*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
+/* ==================================================================
+   [공통 시작] 공통 스타일 — child-centers.html 과 non-centers.html 에 똑같이 들어 있다.
+   여기부터 이 블록의 끝 표시까지는 두 파일이 글자 하나까지 같아야 하므로,
+   고칠 때는 반드시 두 파일을 함께 고친다.
+   어떤 요소에 어떤 스타일을 쓰는지는 CLAUDE.md 에 정리돼 있다.
+   ================================================================== */
+
+/* ---------- 1. 색 · 그림자 ----------
+   이름 규칙: --x 는 진한 바탕색, --on-x 는 그 위의 글자색,
+   --x-soft 는 옅은 바탕색, --x-ink 는 옅은 바탕 위의 글자색. */
+:root{
+  color-scheme:light dark;
+  /* 바탕 · 글자 · 선 */
+  --bg:#f6f6f8; --surface:#fff; --ink:#23242a; --muted:#63646e;
+  --line:#e5e5ea; --line-strong:#c9c9d2; --chip:#efeff2;
+  /* 필터 칩 */
+  --chip-bg:#fff; --chip-bg-hover:#f0f0f3; --chip-ink:#3f4048;
+  --chip-on-bg:#d9d9e0; --chip-on-ink:#23242a;
+  /* 그림자: 테두리 대신 이 그림자로 바탕과 구분한다 */
+  --card-shadow:0 1px 3px rgba(35,36,42,.06),0 8px 20px rgba(35,36,42,.05);
+  --card-shadow-hover:0 2px 4px rgba(35,36,42,.08),0 10px 24px rgba(35,36,42,.07);
+  /* 강조색(파랑): 선택된 탭 밑줄, 전화 버튼, 초점 표시 */
+  --accent:#2760d8; --on-accent:#fff; --accent-soft:#e4eaf6; --accent-ink:#183d8b;
+  --focus:var(--accent-ink);
+  /* 분류색: 배정=파랑, 방문=초록, 보류=노랑, 공식미확인=진노랑, 제외·불가능=빨강, 비센터=보라, 그 외=회색 */
+  --assign-soft:#e4eaf6; --assign-ink:#2760d8;
+  --visit:#208646; --on-visit:#fff; --visit-soft:#e6f4eb; --visit-ink:#1b7e3f;
+  --amber-soft:#f4f0e1; --amber-ink:#7d6317;
+  --unv-soft:#fdf0c2; --unv-ink:#8a6100;
+  --ban:#c72424; --on-ban:#fff; --ban-soft:#f6e4e4;
+  --non:#7345c4;
+  --gray-badge:#e9e9ec; --gray-badge-ink:#6e6e73;
+}
+/* 다크 모드. 강조 파랑(--accent)은 라이트와 같은 값이다.
+   배지는 라이트의 옅은 바탕을 그대로 쓰면 이름 옆에서 하얗게 떠 보여서,
+   어두운 바탕 + 밝은 글자로 뒤집는다.
+   그림자는 투명: 거의 검은 배경에서는 보이지 않고, 카드와 배경의 밝기 차이만으로 구분된다. */
+@media(prefers-color-scheme:dark){
+:root{
+  --bg:#0a0a0a; --surface:#1e1e1e; --ink:#f2f2f2; --muted:#a8a8a8;
+  --line:#383838; --line-strong:#555555; --chip:#2b2b2b;
+  --chip-bg:#1e1e1e; --chip-bg-hover:#282828; --chip-ink:#d8d8d8;
+  --chip-on-bg:#3d3d3d; --chip-on-ink:#f2f2f2;
+  --card-shadow:0 0 0 rgba(0,0,0,0);
+  --card-shadow-hover:0 0 0 rgba(0,0,0,0);
+  --accent-soft:#22304f; --accent-ink:#a6bbe8;
+  /* 초점 테두리는 어두운 배경 위에 바로 놓이므로 남색 대신 밝은 파랑을 쓴다 */
+  --focus:var(--accent);
+  --assign-soft:#22304f; --assign-ink:#a6bbe8;
+  --visit:#45c473; --on-visit:#0f2417; --visit-soft:#1d3a27; --visit-ink:#a6e8be;
+  --amber-soft:#3d3319; --amber-ink:#e8d8a6;
+  --unv-soft:#4a3a12; --unv-ink:#f2d98c;
+  --ban:#de6d6d; --on-ban:#2c1212; --ban-soft:#3d1e1e;
+  --non:#ae94db;
+  --gray-badge:#26262a; --gray-badge-ink:#a1a1a6;
+}
+}
+
+/* ---------- 2. 기본 ---------- */
+/* ::before/::after 는 * 에 걸리지 않아서 따로 적는다(타임라인 점 크기가 여기에 달려 있다) */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+/* 누를 수 있는 것은 최소 44px 높이 */
 button,input{min-height:44px;font:inherit}
-:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- 3. 연속 곡률 모서리 ----------
+   iOS 처럼 직선에서 곡선으로 부드럽게 이어지는 모서리. 요소마다 --corner 로 크기를 정한다:
+   카드 24 · 타임라인 카드 20 · 제외 행 18 · 검색창 16 · 버튼과 메모 14 · 전환 버튼과 노트 12.
+   그리는 방법은 두 가지.
+   (가) corner-shape 를 아는 브라우저는 CSS 만으로 그린다.
+   (나) 그 외(사파리 등)는 맨 아래 스크립트가 요소 크기에 맞춰 clip-path 를 계산해
+        --clip / --clip-in 에 넣고 .smooth 클래스를 붙인다. 이때 바탕은 요소 자체가 아니라
+        두 겹의 층이 그린다: ::before 가 테두리색(--edge) 실루엣, 그 위 ::after 가
+        테두리 두께(--edge-w)만큼 안쪽에서 채움색(--fill). 그래서 테두리 두께가 모서리에서도 고르다.
+   색을 바꿀 때는 background/border 가 아니라 --fill 과 --edge 를 바꾼다.
+   테두리가 없는 요소는 --edge 를 채움색과 같게 둔다(기본값).
+   새 요소를 넣으려면 아래 목록과 스크립트의 SEL 에 함께 추가한다.
+   이 묶음은 각 요소의 규칙보다 앞에 있어야 한다(뒤의 규칙이 --edge 등을 덮어쓸 수 있도록). */
+.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note{border-radius:calc(var(--corner)*.8)}
+@supports (corner-shape:superellipse(1.7)){
+.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note{border-radius:var(--corner);corner-shape:superellipse(1.7)}
+}
+/* 바탕이 있는 요소: 흰 바탕, 테두리 없음(= 테두리색이 채움색과 같음) */
+.search-wrap,.card,.btn,.exrow,.upd-card,.visit-card{--fill:var(--surface);--edge:var(--surface);--edge-w:1px;border:var(--edge-w) solid var(--edge);background:var(--fill)}
+/* 목록 항목은 그림자로 바탕과 구분한다 */
+.card,.exrow,.upd-card,.visit-card{box-shadow:var(--card-shadow);transition:box-shadow .15s}
+/* (나) 방식 */
+.smooth{position:relative;z-index:0;border-width:0!important}
+.memo.smooth,.visit-note.smooth,.upd-note.smooth{border-radius:0!important;clip-path:var(--clip)}
+.search-wrap.smooth,.card.smooth,.btn.smooth,.exrow.smooth,.upd-card.smooth,.visit-card.smooth{background:transparent!important}
+.search-wrap.smooth::before,.card.smooth::before,.btn.smooth::before,.exrow.smooth::before,.upd-card.smooth::before,.visit-card.smooth::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--edge);clip-path:var(--clip);pointer-events:none;transition:background .15s}
+.search-wrap.smooth::after,.card.smooth::after,.btn.smooth::after,.exrow.smooth::after,.upd-card.smooth::after,.visit-card.smooth::after{content:"";position:absolute;inset:var(--edge-w);z-index:-1;background:var(--fill);clip-path:var(--clip-in);pointer-events:none;transition:background .15s}
+
+/* ---------- 4. 페이지 틀: 제목 줄 · 상단 고정 바 ---------- */
 .wrap{max-width:1120px;margin:0 auto;padding:18px 18px 56px}
-/* Page title for the public link / external browser, where no host
-   chrome shows the name. Sits above the sticky toolbar and scrolls
-   away with the page; tabs, search, and lists are unchanged. */
-.page-title{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:2px 2px 0}
-@media(max-width:640px){.page-title{font-size:20px}}
-/* Page switch: a button to the right of the title that opens the other
-   list (아동센터 <-> 비센터). It wears the search field's look: a
-   continuous corner drawn by the corner script (it is a .btn), no edge
-   line (edge = fill = surface) and the same soft neutral shadow. It is
-   sized to the title, not the search field: 34px tall with a 12px
-   corner, the same corner-to-height proportion as the search field. Both pages' buttons share one width, room for the longer label
-   (아동센터: four 1em Hangul glyphs + 12px padding x2 + 14px icon + 5px
-   gap), so 비센터 and 아동센터 are the same size.
-   The title row sits one layer above the sticky toolbar (z-index 6
-   over 5): the toolbar paints the page background and would otherwise
-   cut off the lower half of the button's shadow. */
+/* 제목 줄은 고정 바(z-index 5)보다 한 층 위. 고정 바가 배경색을 칠해서
+   그러지 않으면 전환 버튼 그림자의 아래쪽이 잘린다. */
 .title-row{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 0}
-.title-row .page-title{margin:0;min-width:0}
-.title-row .btn.switch-btn{--corner:12px;--fill:var(--surface);--edge:var(--surface);flex:none;gap:5px;min-height:34px;min-width:calc(4em + 43px);padding:0 12px;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:var(--card-shadow);transition:box-shadow .15s;-webkit-tap-highlight-color:transparent}
-.title-row .btn.switch-btn.smooth{box-shadow:var(--card-shadow)}
-.title-row .btn.switch-btn:hover,.title-row .btn.switch-btn.smooth:hover{--fill:var(--surface);--edge:var(--surface);box-shadow:var(--card-shadow-hover)}
-.title-row .btn.switch-btn svg{width:14px;height:14px;flex:none}
-@media(prefers-reduced-motion:reduce){.title-row .btn.switch-btn{transition:none}}
-@media(max-width:860px){.stats{grid-template-columns:repeat(3,1fr)}}
-.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 14px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
-@media(max-width:640px){.tabs{grid-template-columns:repeat(6,1fr)}.tab{grid-column:span 2}}
-.tab{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;font-weight:700;cursor:pointer;padding:10px;transition:border-color .15s,color .15s,background .15s}
-.tab:hover{border-color:var(--line-strong);color:var(--ink)}
-.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-#tab-g5[aria-selected="true"]{background:var(--assign);border-color:var(--assign);color:var(--on-assign)}
-#tab-visit[aria-selected="true"]{background:var(--visit);border-color:var(--visit);color:var(--on-visit)}
-#tab-hold[aria-selected="true"]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
-#tab-exc[aria-selected="true"]{background:var(--ban);border-color:var(--ban);color:var(--on-ban)}
-#tab-upd[aria-selected="true"]{background:var(--upd);border-color:var(--upd);color:var(--on-upd)}
-.search{width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+.page-title{min-width:0;margin:0;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+@media(max-width:640px){.page-title{font-size:20px}}
+.toolbar{position:sticky;top:0;z-index:5;margin-bottom:4px;padding:16px 0 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+
+/* ---------- 5. 상단 탭 ----------
+   상자·바탕·그림자 없이 글자만. 선택된 탭만 굵은 글씨 + 파란 밑줄로 표시한다
+   (분류색과 상관없이 밑줄은 항상 --accent). 개수는 이름 아래 작게. */
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tab{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+  min-height:54px;padding:8px 0 10px;border:none;border-radius:0;background:transparent;
+  color:var(--muted);font-size:clamp(12.5px,3.75vw,15px);font-weight:500;line-height:1.25;letter-spacing:-.02em;
+  cursor:pointer;transition:color .15s;-webkit-tap-highlight-color:transparent
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:700}
+/* 밑줄 */
+.tab::before{content:"";position:absolute;left:10px;right:10px;bottom:-1px;z-index:1;height:3px;border-radius:999px;background:var(--accent);opacity:0;transform:scaleX(.55);transition:opacity .15s,transform .15s;pointer-events:none}
+.tab[aria-selected="true"]::before{opacity:1;transform:scaleX(1)}
+/* 탭 이름은 짧은 쪽(.tab-short)만 보인다. 긴 이름(.tab-full)은 마크업에만 남아 있다. */
+.tab-full{display:none}
+.tab-short{display:block;white-space:nowrap}
+.tab-count{display:block;color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 넓은 화면: 글자를 조금 키우고, 밑줄은 칸 전체가 아니라 고정 폭(88px)으로 */
+@media(min-width:641px){
+.tab{min-height:58px;padding:9px 0 11px;font-size:16.5px}
+.tab-count{font-size:12.5px}
+.tab::before{left:max(10px,calc(50% - 44px));right:max(10px,calc(50% - 44px))}
+}
+
+/* ---------- 6. 검색창 ----------
+   입력칸(.search)은 투명하고, 스크립트가 감싸는 .search-wrap 이 흰 바탕과 그림자를 그린다.
+   테두리 없음. 초점이 들어오면 옅은 파란 고리. */
+.search-wrap{--corner:16px;width:100%;box-shadow:var(--card-shadow)}
+.search-wrap:focus-within{box-shadow:0 0 0 3px var(--accent-soft),var(--card-shadow)}
+.search{width:100%;padding:12px 16px;border:none;background:transparent;color:var(--ink);font-size:16px}
 .search::placeholder{color:var(--muted)}
-.search:focus{outline:none;border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
-/* Candidate facility types are text tabs, like the top tab bar: plain
-   text on a hairline, the selected type marked only by the same blue
-   (--accent) underline. The row scrolls sideways (swipe) instead of
-   wrapping, since the type names are long; the district filter below
-   stays gray chips. */
-.type-tabs{position:relative;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:2px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.search:focus,.search:focus-visible{outline:none}
+
+/* ---------- 7. 필터 칩 ----------
+   알약 모양. 평소엔 흰 바탕 + 그림자, 선택되면 회색 바탕 + 굵은 글씨(검정 채움은 쓰지 않는다). */
+.chips,.hold-summary,.upd-summary,.visit-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.upd-summary,.visit-summary{align-items:center}
+/* 월 칩과 정렬 칩 사이의 세로 구분선 */
+.upd-summary .sep,.visit-summary .sep{width:1px;height:22px;margin:0 2px;background:var(--line)}
+.chip{max-width:100%;padding:8px 15px;border:none;border-radius:999px;background:var(--chip-bg);box-shadow:var(--card-shadow);color:var(--chip-ink);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.chip:hover{background:var(--chip-bg-hover)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-ink);font-weight:700}
+.chip[aria-pressed="true"]:hover{background:var(--chip-on-bg)}
+
+/* ---------- 8. 목록 · 카드 ---------- */
+.count{margin:14px 2px 10px;color:var(--muted);font-size:14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+@media(max-width:560px){.grid,.exlist{grid-template-columns:1fr}}
+.empty{padding:48px 16px;color:var(--muted);line-height:1.7;text-align:center}
+/* 센터 카드(후보 · 배정 · 보류). 테두리도 분류색 띠도 없다: 분류는 이름 옆 배지로만 알린다. */
+.card{--corner:24px;display:flex;flex-direction:column;gap:8px;padding:18px}
+.card:hover{box-shadow:var(--card-shadow-hover)}
+.card h3{margin:0;font-size:16.5px;line-height:1.35;letter-spacing:-.01em}
+.addr{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+/* 카드 안 메모 상자 */
+.memo{--corner:14px;padding:9px 12px;background:var(--chip);font-size:13.5px;line-height:1.55}
+/* 버튼 줄은 카드 맨 아래에 붙는다 */
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+
+/* ---------- 9. 버튼 ----------
+   기본 버튼은 흰 바탕 + 가는 테두리. 전화 버튼(.call)은 파랑 채움.
+   .disabled 는 번호·주소가 없을 때의 눌리지 않는 자리 표시. */
+.btn{--corner:14px;--edge:var(--line);flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;color:var(--ink);font-size:13.5px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.btn:not(.call):hover{--fill:var(--chip);--edge:var(--line-strong)}
+.btn.call{--fill:var(--accent);--edge:var(--accent);gap:6px;color:var(--on-accent)}
+.btn.call svg{display:block;flex:none;width:16px;height:16px;fill:currentColor}
+.btn.disabled{opacity:.45;pointer-events:none}
+/* 제목 옆 페이지 전환 버튼(아동센터 <-> 비센터). 검색창과 같은 모습
+   (테두리 없음 + 그림자)을 제목 크기에 맞춰 줄였다: 높이 34px, 모서리 12px.
+   최소 너비는 긴 쪽 글자 "아동센터" 기준(4글자 + 좌우 여백 24px + 아이콘 14px + 간격 5px)이라
+   두 페이지의 버튼 크기가 같다. */
+.btn.switch-btn{--corner:12px;--edge:var(--surface);flex:none;gap:5px;min-width:calc(4em + 43px);min-height:34px;padding:0 12px;box-shadow:var(--card-shadow);font-weight:600;white-space:nowrap;transition:box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.btn.switch-btn:hover{--fill:var(--surface);--edge:var(--surface);box-shadow:var(--card-shadow-hover)}
+.btn.switch-btn svg{flex:none;width:14px;height:14px}
+
+/* ---------- 10. 배지 ----------
+   이름 옆의 작은 알약. 바탕/글자색 조합으로 분류를 알린다. */
+/* 이름과 배지 사이 간격은 여백이 아니라 빈칸 글자(.badge-gap)로 만든다.
+   빈칸은 줄이 바뀌면 사라지므로, 배지가 다음 줄로 넘어가도 이름의 왼쪽 끝에 맞춰진다.
+   굵은 Noto Sans KR 의 빈칸 너비는 글자 크기의 0.28배쯤이라 24px 로 두면 약 6.7px 가 되고,
+   line-height:0 이라 줄 높이는 늘지 않는다.
+   배지에 margin-left 를 주지 말고, 스크립트에서 배지 앞에 BADGE_GAP 을 붙인다. */
+.badge-gap{font-size:24px;line-height:0;letter-spacing:0}
+.badge,.src,.upd-detail,.visit-detail{padding:4px 8px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap}
+.badge,.upd-detail,.visit-detail{display:inline-block;vertical-align:2px}
+/* 카드 이름 옆 배지: 기본 회색 */
+.badge{background:var(--gray-badge);color:var(--gray-badge-ink)}
+.badge.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.badge.hold{background:var(--amber-soft);color:var(--amber-ink)}
+.badge.ban{background:var(--ban);color:var(--on-ban)}
+.badge.unverified{background:var(--unv-soft);color:var(--unv-ink)}
+/* 제외 목록 행의 사유 배지: 사유가 무엇이든 옅은 빨강 바탕 + 빨강 글자. 배정센터만 파랑. */
+.src{background:var(--ban-soft);color:var(--ban)}
+.src.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.src.unverified{background:var(--unv-soft);color:var(--unv-ink)}
+/* 방문 기록 배지: 초록 */
+.visit-detail{background:var(--visit-soft);color:var(--visit-ink)}
+/* 업데이트 결과 배지: 다른 탭의 분류색을 그대로 따른다. 해당 분류가 없는 결과
+   (전화 안 받음 등)는 기본 파랑. */
+.upd-detail{background:var(--accent-soft);color:var(--accent-ink)}
+.upd-detail.ban{background:var(--ban-soft);color:var(--ban)}
+.upd-detail.hold{background:var(--amber-soft);color:var(--amber-ink)}
+.upd-detail.visit{background:var(--visit-soft);color:var(--visit-ink)}
+.upd-detail.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.upd-detail.non{background:var(--chip);color:var(--non)}
+/* 결과 배지 사이의 가운뎃점 */
+.upd-sep{color:var(--muted);font-weight:700}
+
+/* ---------- 11. 제외 목록 행 ---------- */
+.exrow{--corner:18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:13px 16px}
+.exrow b{font-size:16.5px}
+.exrow .note{color:var(--muted);font-size:13.5px;line-height:1.5}
+.exmeta{flex-basis:100%;color:var(--muted);font-size:13.5px;line-height:1.55;word-break:keep-all}
+/* 확인 필요 메모("전화 확인 필요", 번호가 겹치는 센터 등): 전화하기 전에 눈에 띄도록
+   보류 배지의 노랑 글자색으로. 카드와 제외 행 양쪽에서 쓰며, .exmeta 보다 뒤에 있어야 한다. */
+.flag{margin:0;color:var(--amber-ink);font-size:13.5px;line-height:1.5;word-break:keep-all}
+
+/* ---------- 12. 타임라인(방문 · 업데이트 탭) ----------
+   왼쪽 날짜 칸 | 세로선과 점 | 오른쪽 카드. 날짜는 그날의 첫 카드 옆에만 적는다. */
+.updlog,.visitlog{position:relative;display:flex;flex-direction:column}
+.updlog::before,.visitlog::before{content:"";position:absolute;left:69px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.upd-row,.visit-row{position:relative;display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding:0 0 12px}
+.upd-when,.visit-when{padding-top:14px;text-align:right;white-space:nowrap}
+.upd-when b,.visit-when b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.visit-when span{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+/* 점: 세로선의 가운데(70px)에 점의 가운데를 맞춘다. 업데이트는 회색, 방문은 초록. */
+.upd-row::after,.visit-row::after{content:"";position:absolute;left:70px;top:20px;width:12px;height:12px;transform:translateX(-50%);border:2.5px solid var(--bg);border-radius:50%;background:var(--muted)}
+.visit-row::after{background:var(--visit-ink)}
+.visit-month{position:relative;margin:4px 0 12px 88px;font-size:15px;font-weight:900}
+@media(max-width:560px){
+.updlog::before,.visitlog::before{left:61px}
+.upd-row,.visit-row{grid-template-columns:48px 1fr;gap:0 28px}
+.upd-row::after,.visit-row::after{left:62px}
+.visit-month{margin-left:78px}
+}
+.upd-card,.visit-card{--corner:20px;min-width:0;padding:14px 16px}
+.upd-card h3,.visit-card h3{margin:0;font-size:16.5px;line-height:1.4;word-break:keep-all}
+.visit-meta{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55;word-break:keep-all}
+.visit-note,.upd-note{--corner:12px;margin:8px 0 0;padding:7px 10px;background:var(--chip);font-size:13.5px;line-height:1.55}
+/* 방문 카드의 버튼: 내용 폭만큼만, 조금 낮게. 전화 버튼은 초록. */
+.visit-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.visit-actions .btn{flex:0 1 auto;min-height:40px;padding:8px 14px}
+.visit-actions .btn.call{--fill:var(--visit);--edge:var(--visit);color:var(--on-visit)}
+
+/* ---------- 13. 토스트(주소 복사 알림) ---------- */
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;max-width:calc(100vw - 32px);padding:11px 20px;border-radius:999px;background:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);color:var(--bg);font-weight:700;text-align:center;opacity:0;transform:translateX(-50%);transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* ---------- 14. 움직임 줄이기 설정 ---------- */
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{transition:none!important}
+}
+/* ===== [공통 끝] ===== */
+
+/* ==================================================================
+   이 페이지(비센터) 전용
+   ================================================================== */
+/* 후보 탭의 시설 종류 고르기: 상단 탭과 같은 글자 탭(선택된 것만 파란 밑줄).
+   종류 이름이 길어서 줄바꿈하지 않고 옆으로 밀어서 본다. 그 아래 구 필터는 칩 그대로. */
+.type-tabs{position:relative;display:flex;flex-wrap:nowrap;margin:2px 0 12px;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .type-tabs::-webkit-scrollbar{display:none}
-.type-tab{position:relative;flex:none;border:none;background:transparent;box-shadow:none;color:var(--muted);font-size:15px;font-weight:500;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}
+.type-tab{position:relative;flex:none;padding:10px 12px;border:none;background:transparent;box-shadow:none;color:var(--muted);font-size:15px;font-weight:500;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;transition:color .15s;-webkit-tap-highlight-color:transparent}
 .type-tab:first-child{padding-left:2px}
 .type-tab:last-child{padding-right:2px}
 .type-tab:hover{color:var(--ink)}
@@ -88,247 +290,11 @@ button,input{min-height:44px;font:inherit}
 .type-tab:first-child::before{left:2px}
 .type-tab:last-child::before{right:2px}
 .type-tab[aria-pressed="true"]::before{opacity:1;transform:scaleX(1)}
-.type-tab-count{margin-left:4px;font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.type-tab-count{margin-left:4px;color:var(--muted);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
 .type-tab:focus-visible{outline-offset:-2px}
-@media(prefers-reduced-motion:reduce){.type-tab,.type-tab::before{transition:none}}
-.chip{border:none;box-shadow:var(--card-shadow);background:var(--chip-bg);color:var(--chip-ink);border-radius:999px;padding:8px 15px;cursor:pointer;font-weight:600;font-size:14px;max-width:100%;transition:background .15s,color .15s,transform .1s}
-.chip:hover{background:var(--chip-bg-hover)}
-.chip:active{transform:scale(.97)}
-.chip[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-ink);font-weight:700}
-.chip[aria-pressed="true"]:hover{background:var(--chip-on-bg)}
-.count{color:var(--muted);font-size:14px;font-weight:600;margin:14px 2px 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);transition:border-color .15s}
-.card:hover{border-color:var(--line-strong)}
-.card h3{margin:0;font-size:16.5px;line-height:1.35;letter-spacing:-.01em}
-/* The 6px gap before a card badge is a space (.badge-gap), not a
-   margin: a space collapses at a line break, so a badge that wraps
-   below the name (or below another badge) starts flush with the
-   name's left edge instead of sitting 6px indented, while a badge
-   beside the name keeps the same 6px gap. The space is set at 24px
-   (Noto Sans KR's space is a quarter em, so 24px gives the 6px) with
-   line-height:0 so it never stretches the title line; every title
-   line keeps the h3 line-height, so badge rows stay evenly spaced. */
-.badge-gap{font-size:24px;line-height:0;letter-spacing:0}
-.badge{display:inline-block;background:var(--gray-badge);color:var(--gray-badge-ink);font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;vertical-align:2px;white-space:nowrap}
-.addr{color:var(--muted);line-height:1.55;font-size:13.5px;margin:0}
-.actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
-.btn{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:11px 8px;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;transition:border-color .15s,filter .15s}
-.btn:hover{border-color:var(--line-strong)}
-.btn.call{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn.call:hover{border-color:var(--accent);filter:brightness(.97)}
-.btn.call{gap:6px}
-.btn.call svg{width:16px;height:16px;fill:currentColor;flex:none;display:block}
-.btn.disabled{opacity:.45;pointer-events:none}
-.exrow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;box-shadow:var(--shadow)}
-.exrow b{font-size:16.5px}.exrow .note{color:var(--muted);font-size:13.5px;line-height:1.5}
-.exmeta{flex-basis:100%;color:var(--muted);font-size:13.5px;line-height:1.55;word-break:keep-all}
-.src{font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;background:var(--chip);color:var(--muted);white-space:nowrap}
-.src.non{background:var(--gray-badge);color:var(--gray-badge-ink)}
-/* The facility-type badge
-   (아동복지시설(양육) · 다함께돌봄센터 · 가족센터 …) is gray monotone
-   (--gray-badge ground with --gray-badge-ink text), matching the gray
-   badge in the 노션에만 있는 항목 space. The 배정센터 badge (.badge.g5)
-   keeps its blue. */
-.badge.non{background:var(--gray-badge);color:var(--gray-badge-ink)}
-/* The longest facility-type names (성폭력피해자 통합지원시설(해바라기센터),
-   무료직업소개소(공식 가족센터 아님, 폐업 기록)) wrap inside the badge
-   instead of overflowing the card at phone width; short ones are
-   unaffected. */
-.badge.non,.src.non{white-space:normal;word-break:keep-all;overflow-wrap:break-word;max-width:100%;line-height:1}
-.src.g5{background:var(--assign-soft);color:var(--assign-ink)}
-.badge.g5{background:var(--assign-soft);color:var(--assign-ink)}
-.src.visit{background:var(--visit);color:var(--on-visit)}
-.badge.visit{background:var(--visit);color:var(--on-visit)}
-.memo.visit b{color:var(--visit-ink)}
-.src.ban{background:var(--ban);color:var(--on-ban)}
-.badge.ban{background:var(--ban);color:var(--on-ban)}
-.src.hold{background:var(--amber);color:var(--on-amber)}
-.badge.hold{background:var(--amber-soft);color:var(--amber-ink)}
-.hold-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
-.memo{background:var(--chip);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.55}
-.memo b{color:var(--accent-ink)}
-@media(max-width:560px){.tab{font-size:13.5px;padding:10px 4px;line-height:1.35}}
-.exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
-@media(max-width:560px){.exlist{grid-template-columns:1fr}}
-.empty{text-align:center;color:var(--muted);padding:48px 16px;line-height:1.7}
-[hidden]{display:none!important}
-.upd-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px;align-items:center}
-.upd-summary .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
-/* Updates use a left date column like the visited tab: the date
-   (12/11) sits left of the timeline, shown only beside the first
-   card of each date — the same date's other rows leave the column
-   blank, and there is no date section heading. */
-.updlog{position:relative;display:flex;flex-direction:column}
-.updlog::before{content:"";position:absolute;left:69px;top:8px;bottom:8px;width:2px;background:var(--line)}
-@media(max-width:560px){.updlog::before{left:61px}}
-.upd-row{position:relative;display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding:0 0 12px}
-@media(max-width:560px){.upd-row{grid-template-columns:48px 1fr;gap:0 28px}}
-.upd-when{text-align:right;padding-top:14px;white-space:nowrap}
-.upd-when b{display:block;font-variant-numeric:tabular-nums;font-size:15px}
-/* The dot is pinned by its center (left = the line's center, pulled back
-   by half its own width) with border-box sizing stated on the dot itself,
-   so its size and alignment hold in any browser, reset or not. */
-.upd-row::after{content:"";position:absolute;left:70px;top:20px;width:12px;height:12px;box-sizing:border-box;transform:translateX(-50%);border-radius:50%;background:var(--muted);border:2.5px solid var(--bg)}
-@media(max-width:560px){.upd-row::after{left:62px}}
-.upd-sep{color:var(--muted);font-weight:700;margin-left:6px}
-.upd-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:var(--shadow)}
-.upd-card h3{margin:0;font-size:16.5px;line-height:1.4;word-break:keep-all}
-.upd-detail{display:inline-block;background:var(--upd-soft);color:var(--upd-ink);font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
-/* Update result badges match the category colors used in the other tabs:
-   exclusion results (다른조방문 · 불가능 · …) use the excluded list's red
-   (--ban on --ban-soft), 보류 the amber hold badge, 방문 the green visit
-   badge, 배정 the blue assign badge, 비센터 its purple. Results with no
-   category elsewhere (전화 안 받음 · 전화기 이상) keep the blue default. */
-.upd-detail.ban{background:var(--ban-soft);color:var(--ban)}
-.upd-detail.hold{background:var(--amber-soft);color:var(--amber-ink)}
-.upd-detail.visit{background:var(--visit-soft);color:var(--visit-ink)}
-.upd-detail.g5{background:var(--assign-soft);color:var(--assign-ink)}
-.upd-detail.non{background:var(--chip);color:var(--non)}
-.upd-note{font-size:13.5px;line-height:1.55;margin:8px 0 0;background:var(--chip);border-radius:8px;padding:7px 10px}
-.visit-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px;align-items:center}
-.visit-summary .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
-.visitlog{position:relative;display:flex;flex-direction:column}
-.visitlog::before{content:"";position:absolute;left:69px;top:8px;bottom:8px;width:2px;background:var(--line)}
-@media(max-width:560px){.visitlog::before{left:61px}}
-.visit-month{position:relative;font-weight:900;font-size:15px;margin:4px 0 12px 88px}
-@media(max-width:560px){.visit-month{margin-left:78px}}
-.visit-row{position:relative;display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding:0 0 12px}
-@media(max-width:560px){.visit-row{grid-template-columns:48px 1fr;gap:0 28px}}
-.visit-when{text-align:right;padding-top:14px;white-space:nowrap}
-.visit-when b{display:block;font-variant-numeric:tabular-nums;font-size:15px}
-.visit-when span{display:block;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);margin-top:2px}
-.visit-row::after{content:"";position:absolute;left:70px;top:20px;width:12px;height:12px;box-sizing:border-box;transform:translateX(-50%);border-radius:50%;background:var(--visit-ink);border:2.5px solid var(--bg)}
-@media(max-width:560px){.visit-row::after{left:62px}}
-.visit-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:var(--shadow)}
-.visit-card h3{margin:0;font-size:16.5px;line-height:1.4;word-break:keep-all}
-.visit-detail{display:inline-block;background:var(--visit-soft);color:var(--visit-ink);font-size:11.5px;font-weight:600;line-height:1;border-radius:999px;padding:4px 8px;vertical-align:2px;white-space:nowrap}
-.visit-meta{color:var(--muted);font-size:13.5px;line-height:1.55;margin:6px 0 0;word-break:keep-all}
-.visit-note{font-size:13.5px;line-height:1.55;margin:8px 0 0;background:var(--chip);border-radius:8px;padding:7px 10px}
-.visit-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.visit-actions .btn{flex:0 1 auto;padding:8px 14px;font-size:13.5px;min-height:40px}
-.visit-actions .btn.call{background:var(--visit);border-color:var(--visit);color:var(--on-visit)}
-.visit-actions .btn.call:hover{border-color:var(--visit)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100vw - 32px);text-align:center}
-.toast.show{opacity:1}
-/* Apple-style continuous corners at iOS UI scale (not the 55pt display
-   corner): cards curve over ~24px, controls over 14-16px, with a gentle
-   superellipse (exponent ~3.4 in the script below) so curvature eases in
-   from the straight edge. Buttons keep a hairline edge, but the six tabs
-   and the search field carry no edge line at all — like the center list
-   items below, a soft neutral shadow separates them from the background.
-   Center list items
-   (candidate / assigned / on-hold cards, excluded rows, visited and
-   update cards) carry no edge color at all — not even their category
-   color — and are separated from the background by a soft neutral shadow
-   instead; the category still reads from the badge on each card. The edge
-   is drawn as a silhouette layer (::before) behind an inset fill layer
-   (::after), both clipped to the same continuous curve, so the hairline
-   keeps an even thickness all the way around the corner. Filled controls
-   (selected tab, call button) set the edge to their own fill color. */
-.tab{--corner:16px}
-.search-wrap{--corner:16px;width:100%}
-.card{--corner:24px}
-.btn{--corner:14px}
-.exrow{--corner:18px}
-.memo{--corner:14px}
-.upd-card,.visit-card{--corner:20px}
-.visit-note,.upd-note{--corner:12px}
-.tab,.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note{border-radius:calc(var(--corner)*.8)}
-@supports (corner-shape:superellipse(1.7)){
-.tab,.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note{border-radius:var(--corner);corner-shape:superellipse(1.7)}
-}
-.tab,.search-wrap,.card,.btn,.exrow,.upd-card,.visit-card{--fill:var(--surface);--edge:var(--line);--edge-w:1px;border:var(--edge-w) solid var(--edge);background:var(--fill);box-shadow:none}
-.tab:hover,.btn:hover{--edge:var(--line-strong)}
-.tab[aria-selected="false"]:hover,.btn:not(.call):hover{--fill:var(--chip);background:var(--chip)}
-.card,.exrow,.upd-card,.visit-card{--edge:var(--surface);box-shadow:var(--card-shadow);transition:box-shadow .15s}
-.card:hover{box-shadow:var(--card-shadow-hover)}
-@media(prefers-color-scheme:dark){.card,.exrow,.upd-card,.visit-card{--edge:var(--surface)}.card:hover{--edge:var(--surface)}}
-/* Tabs + search: no edge line, shadow only (edge layer matches the fill,
-   so no rim shows; selected tabs below set it to their fill color). */
-.tab,.search-wrap{--edge:var(--surface);box-shadow:var(--card-shadow)}
-.tab{transition:color .15s,background .15s,box-shadow .15s}
-.tab:hover{--edge:var(--surface);box-shadow:var(--card-shadow-hover)}
-.tab[aria-selected="false"]:hover{--edge:var(--chip)}
-.btn.call{--fill:var(--accent);--edge:var(--accent)}
-.btn.call:hover{--fill:var(--accent);--edge:var(--accent);filter:none}
-.visit-actions .btn.call{--fill:var(--visit);--edge:var(--visit)}
-.visit-actions .btn.call:hover{--fill:var(--visit);--edge:var(--visit)}
-.tab[aria-selected="true"]{--fill:var(--accent);--edge:var(--accent)}
-#tab-g5[aria-selected="true"]{--fill:var(--assign);--edge:var(--assign)}
-#tab-visit[aria-selected="true"]{--fill:var(--visit);--edge:var(--visit)}
-#tab-hold[aria-selected="true"]{--fill:var(--amber);--edge:var(--amber)}
-#tab-exc[aria-selected="true"]{--fill:var(--ban);--edge:var(--ban)}
-#tab-upd[aria-selected="true"]{--fill:var(--upd);--edge:var(--upd)}
-.search{border:none;background:transparent}
-.search:focus{box-shadow:none}
-.search:focus-visible{outline:none}
-.search-wrap:focus-within{--edge:var(--surface);box-shadow:0 0 0 3px var(--accent-soft),var(--card-shadow)}
-/* Filter chips in every tab: white pills (surface in dark mode) at rest,
-   gray fill when selected — no black fill. */
-.toolbar{border-bottom:1px solid var(--line);box-shadow:none}
-.smooth{position:relative;z-index:0;border-width:0!important}
-.memo.smooth,.visit-note.smooth,.upd-note.smooth{border-radius:0!important;clip-path:var(--clip)}
-.tab.smooth,.search-wrap.smooth,.card.smooth,.btn.smooth,.exrow.smooth,.upd-card.smooth,.visit-card.smooth{background:transparent!important;box-shadow:none}
-.tab.smooth,.search-wrap.smooth,.card.smooth,.exrow.smooth,.upd-card.smooth,.visit-card.smooth{box-shadow:var(--card-shadow)}
-.tab.smooth:hover,.card.smooth:hover{box-shadow:var(--card-shadow-hover)}
-.search-wrap.smooth:focus-within{box-shadow:0 0 0 3px var(--accent-soft),var(--card-shadow)}
-.tab.smooth::before,.search-wrap.smooth::before,.card.smooth::before,.btn.smooth::before,.exrow.smooth::before,.upd-card.smooth::before,.visit-card.smooth::before{content:"";position:absolute;inset:0;background:var(--edge);clip-path:var(--clip);z-index:-2;pointer-events:none;transition:background .15s}
-.tab.smooth::after,.search-wrap.smooth::after,.card.smooth::after,.btn.smooth::after,.exrow.smooth::after,.upd-card.smooth::after,.visit-card.smooth::after{content:"";position:absolute;inset:var(--edge-w);background:var(--fill);clip-path:var(--clip-in);z-index:-1;pointer-events:none;transition:background .15s}
-.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab,.chip,.card,.exrow,.upd-card,.visit-card,.btn,.search,.toast,.tab.smooth::before,.tab.smooth::after,.search-wrap.smooth::before,.search-wrap.smooth::after,.card.smooth::before,.card.smooth::after,.btn.smooth::before,.btn.smooth::after,.exrow.smooth::before,.exrow.smooth::after,.upd-card.smooth::before,.upd-card.smooth::after,.visit-card.smooth::before,.visit-card.smooth::after{transition:none}}
-/* Tab label parts: the short label shows in the text-tab row below; the
-   full label stays in the markup but is not displayed. */
-.tab-short{display:none}
-.tab-count{margin-left:4px}
-/* Top bar at every width: the six tabs sit in one row as plain text
-   (후보 · 배정 · 방문 · 보류 · 제외 · 업데이트) with the count small
-   underneath — no box, no fill, no shadow. Only the selected tab is
-   marked, by an underline in the existing blue (--accent) for every tab,
-   whatever its category color elsewhere. The continuous-corner fill/edge
-   layers (.smooth::before/after) are switched off here; ::before is
-   reused as the underline. */
-.tabs{grid-template-columns:repeat(6,1fr);gap:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.tab{grid-column:auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-height:54px;padding:8px 0 10px;border:none;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:clamp(12.5px,3.75vw,15px);font-weight:500;line-height:1.25;letter-spacing:-.02em;-webkit-tap-highlight-color:transparent;--fill:transparent;--edge:transparent}
-.tab:hover,.tab[aria-selected="false"]:hover{background:transparent;box-shadow:none;color:var(--ink);--fill:transparent;--edge:transparent}
-.tab.smooth,.tab.smooth:hover{background:transparent!important;box-shadow:none}
-.tab[aria-selected="true"],#tab-g5[aria-selected="true"],#tab-visit[aria-selected="true"],#tab-hold[aria-selected="true"],#tab-exc[aria-selected="true"],#tab-upd[aria-selected="true"]{background:transparent;border-color:transparent;color:var(--ink);font-weight:700;--fill:transparent;--edge:transparent}
-.tab::before,.tab.smooth::before{content:"";position:absolute;top:auto;left:10px;right:10px;bottom:-1px;height:3px;border-radius:999px;background:var(--accent);clip-path:none;z-index:1;opacity:0;transform:scaleX(.55);transition:opacity .15s,transform .15s;pointer-events:none}
-.tab[aria-selected="true"]::before{opacity:1;transform:scaleX(1)}
-.tab.smooth::after{display:none}
-.tab-full{display:none}
-.tab-short{display:block;white-space:nowrap}
-.tab-count{display:block;margin-left:0;font-size:11.5px;font-weight:500;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-/* Desktop: the same text-tab row with slightly larger type; the blue
-   underline keeps a fixed segment width instead of spanning the whole
-   wide column. */
-@media(min-width:641px){
-.tab{min-height:58px;padding:9px 0 11px;font-size:16.5px}
-.tab-count{font-size:12.5px}
-.tab::before,.tab.smooth::before{left:max(10px,calc(50% - 44px));right:max(10px,calc(50% - 44px))}
-}
-@media(prefers-reduced-motion:reduce){.tab::before{transition:none}}
-/* Excluded-list reason badges: every exclusion reason (다른 조 공식배정 ·
-   다른 조 방문 · 전화 연락 · 직접 제외 · 방문한 곳 · 보류 · 불가능) uses
-   the existing red (--ban, the 불가능 red) as the text color on the light
-   red ground (--ban-soft), the same soft-ground/colored-text arrangement
-   as before — except the facility-type badge, which is gray monotone
-   (--gray-badge ground with --gray-badge-ink text), and the 배정센터
-   badge, which follows the same arrangement in blue: light blue ground
-   (--assign-soft) with blue text (--assign-ink). Scoped to the
-   excluded rows only. */
-.exrow .src{background:var(--ban-soft);color:var(--ban)}
-.exrow .src.non{background:var(--gray-badge);color:var(--gray-badge-ink)}
-.exrow .src.g5{background:var(--assign-soft);color:var(--assign-ink)}
-/* Check notes (a candidate's flag, a phone number shared with another
-   center) show on the card in the hold-badge amber ink, so a note such
-   as "전화 확인 필요" is read before the call, not only found by search. */
-.flag{margin:0;font-size:13.5px;line-height:1.5;color:var(--amber-ink);word-break:keep-all}
-.exrow .exmeta.flag{color:var(--amber-ink)}
-/* Focus outline sits directly on the dark background, where the navy
-   --accent-ink would vanish; use the main blue there instead. */
-@media(prefers-color-scheme:dark){:focus-visible,.tab:focus-visible,.btn:focus-visible{outline-color:var(--accent)}}
+/* 시설 종류 배지(다함께돌봄센터 · 가족센터 등): 회색. 이름이 긴 것은
+   카드 밖으로 넘치지 않도록 배지 안에서 줄바꿈한다. */
+.badge.non,.src.non{max-width:100%;background:var(--gray-badge);color:var(--gray-badge-ink);white-space:normal;word-break:keep-all;overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -533,6 +499,8 @@ function facilityLabel(c){
   if(/양육/.test(s)) return "아동복지시설(양육)";
   return "아동복지시설";
 }
+/* 이름과 배지 사이 간격. 여백이 아니라 빈칸 글자라서, 배지가 다음 줄로
+   넘어가면 사라지고 배지는 이름의 왼쪽 끝에 맞춰진다(스타일의 .badge-gap). */
 var BADGE_GAP = '<span class="badge-gap"> </span>';
 function facilityBadge(c, cls){
   var label = facilityLabel(c);
@@ -965,8 +933,8 @@ function renderUpd(){
       lastKey = v.key;
     }
     var badges = c.items.map(function(it){
-      return '<span class="upd-detail'+updTone(it.result)+'">'+esc(it.result)+"</span>";
-    }).join('<span class="upd-sep" aria-hidden="true">·</span>');
+      return BADGE_GAP+'<span class="upd-detail'+updTone(it.result)+'">'+esc(it.result)+"</span>";
+    }).join(BADGE_GAP+'<span class="upd-sep" aria-hidden="true">·</span>');
     var reasons = [];
     c.items.forEach(function(it){ if(it.reason && reasons.indexOf(it.reason)<0) reasons.push(it.reason); });
     return '<div class="upd-row"><div class="upd-when">'+(when?"<b>"+when+"</b>":"")+"</div>"
@@ -1015,7 +983,7 @@ render();
 (function(){
   if(!window.ResizeObserver || !window.MutationObserver) return;
   if(window.CSS && CSS.supports && !CSS.supports('clip-path','path("M0 0H2V2H0Z")')) return;
-  var SEL = ".tab,.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note";
+  var SEL = ".search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note";
   if(q.parentNode && !q.parentNode.classList.contains("search-wrap")){
     var wrap = document.createElement("div");
     wrap.className = "search-wrap";
