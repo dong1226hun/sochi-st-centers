@@ -848,7 +848,7 @@ function renderExc(){
 }
 
 var UPDATES = [
-  {"date":"2026-12-15","name":"본마을빌라모자원","result":"보류","reason":"검진 한번 더 하면 좋다고 함, 연락처 받아감 · 12/15 중 회신 예정"},
+  {"date":"2026-12-15","name":"본마을빌라모자원","result":"보류","reason":"검진 한번 더 하면 좋다고 함, 연락처 받아감 · 그날 중 회신 예정"},
   {"date":"2026-12-15","name":"대구광역시 학교밖청소년지원센터 꿈드림","result":"보류","reason":"공문 이메일로 보내주면 연계된 센터 6곳에 수요조사해서 연락 준다고 함"}
 ];
 function updParts(c){
@@ -942,7 +942,8 @@ function renderUpd(){
     c.items.forEach(function(it){ if(it.reason && reasons.indexOf(it.reason)<0) reasons.push(it.reason); });
     return '<div class="upd-row"><div class="upd-when">'+(when?"<b>"+when+"</b>":"")+"</div>"
       + '<article class="upd-card"><h3>'+esc(c.name)+badges+"</h3>"
-      + reasons.map(function(r){ return '<p class="upd-note">'+esc(r)+"</p>"; }).join("")
+      /* 날짜 칸은 그날의 첫 카드 옆에만 있어서, 메모에도 연락한 날을 앞에 붙인다(보류·제외 메모와 같은 "12/16: 내용" 형식). */
+      + reasons.map(function(r){ return '<p class="upd-note">'+esc(v.month+"/"+v.day+": "+r)+"</p>"; }).join("")
       + "</article></div>";
   }).join("");
 }
