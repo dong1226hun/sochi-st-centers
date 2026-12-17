@@ -387,8 +387,16 @@ var CASES = [
   {"who":"안준형","type":"RF","status":"완료","note":"PRR"},
   {"who":"옥지온","type":"RF","n":2,"status":"리퍼"},
   {"who":"옥지온","type":"발치","status":"리퍼"},
+  {"who":"옥지온","type":"RF","n":3,"status":"리퍼","note":"pt.김예진"},
+  {"who":"옥지온","type":"불소","status":"리퍼","note":"pt.김예진"},
+  {"who":"옥지온","type":"발치","status":"리퍼","note":"pt.권나원"},
   {"who":"이동훈","type":"Sealant","status":"완료","note":"PRR"},
   {"who":"이동훈","type":"RF","status":"완료","note":"PRR"},
+  {"who":"이동훈","type":"RF","status":"리퍼","note":"pt.김예진"},
+  {"who":"이동훈","type":"발치","status":"리퍼","note":"pt.김예진"},
+  {"who":"이동훈","type":"Sealant","n":2,"status":"리퍼","note":"pt.권나원 FS"},
+  {"who":"이동훈","type":"RF","status":"리퍼","note":"pt.권나원"},
+  {"who":"이동훈","type":"불소","status":"리퍼","note":"pt.권나원"},
   {"who":"이정우","type":"RF","n":2,"status":"완료"},
   {"who":"이정우","type":"불소","status":"완료"},
   {"who":"장준범","type":"Sealant","status":"완료","note":"PRR"},
@@ -404,10 +412,14 @@ var CASES = [
   {"who":"황성훈","type":"발치","n":2,"status":"리퍼"}
 ];
 var MEMOS = {
-  "옥지온": ["pt.신우혁 이정우에게 어시리퍼 받음 (RF 2, 발치 1)", "pt.김예진 어시리퍼 예정", "pt.권나원 이동훈과 공동 OE"],
-  "이동훈": ["pt.김예진 옥지온 환자 대리 OE", "pt.권나원 옥지온과 공동 OE"],
+  "안준형": ["pt.신채민 (PRR 2)"],
+  "옥지온": ["pt.신우혁 이정우에게 어시리퍼 받음 (RF 2, 발치 1)", "pt.김예진 어시리퍼 예정 (RF 3, 불소 1)", "pt.권나원 이동훈과 공동 OE (발치 1)"],
+  "이동훈": ["pt.유현우 (PRR 2)", "pt.김예진 옥지온 환자 대리 OE (RF 1, 발치 1)", "pt.권나원 옥지온과 공동 OE (FS 2, RF 1, 불소 1)"],
+  "이정우": ["pt.신우혁 (RF 2)", "pt.이름모름 (불소 1)"],
+  "장준범": ["pt.손휘윤 (PRR 2, 발치 1, 불소 1)"],
+  "최태원": ["pt.김현빈 (RF 2, PRR 2, 불소 1)"],
   "황상원": ["pt.손휘윤 장준범에게 어시리퍼 받음 (발치 1)"],
-  "황성훈": ["pt.이시원 발치 2건 어시리퍼 가능. 필요한 사람 황상원에게 케이스 제공"]
+  "황성훈": ["pt.이시원 (발치 4)", "pt.이시원 발치 2건 어시리퍼 가능. 필요한 사람 황상원에게 케이스 제공"]
 };
 /* 기준: Sealant 와 RF 를 합쳐 8건이고 그중 Sealant · RF 가 각각 2건 이상, 발치 2건, 불소 2건. */
 var RULE = {sr:8, srEach:2, ext:2, fluoride:2};
