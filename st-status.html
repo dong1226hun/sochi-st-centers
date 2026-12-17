@@ -333,6 +333,13 @@ html{scroll-behavior:auto}
 .st-num.st-part{font-size:12px}
 .st-num.st-part b{color:var(--muted);font-size:13px}
 .st-num.st-short,.st-num.st-short b{color:var(--amber-ink)}
+/* 카드 메모: 모양은 공통 .memo 그대로, 줄은 낱말 중간("황/상원")이 아니라 낱말 단위로 바꾼다 */
+.st-memo{word-break:keep-all}
+/* 메모 한 줄마다 "-" 글머리. 줄이 넘어가면 다음 줄은 글머리 뒤 글자에 맞춘다 */
+.st-memo-line{position:relative;padding-left:12px}
+.st-memo-line::before{content:"-";position:absolute;left:0}
+/* 괄호 묶음("(RF 2, 발치 1)")은 중간에서 끊지 않고 통째로 다음 줄로 */
+.st-memo-group{white-space:nowrap}
 /* 기준을 다 채운 사람의 배지: 막대와 같은 파랑 계열(옅은 바탕 + 진한 글자) */
 .badge.done{background:var(--accent-soft);color:var(--accent-ink)}
 </style>
@@ -372,7 +379,8 @@ html{scroll-behavior:auto}
      date    "2026-12-18" 형식
      center  치료한 곳
      note    메모. PRR(예방적 레진 수복)은 Sealant 나 RF 로 나눠 넣고 "PRR" 이라고 적는다.
-   공개 페이지라 아이 이름 등 알아볼 수 있는 정보는 적지 않는다. */
+   MEMOS: 사람별 메모. 카드 아래 회색 메모 칸 하나에 "-" 글머리를 달고 한 줄씩 보인다. 사용자가 알려 준 문장을 그대로 적는다
+   (공개 페이지지만 메모 속 환자 이름도 그대로 적기로 사용자가 정했다, 2026-12-17). */
 var MEMBERS = ["안준형","옥지온","이동훈","이정우","장준범","최태원","황상원","황성훈"];
 var CASES = [
   {"who":"안준형","type":"Sealant","status":"완료","note":"PRR"},
@@ -386,14 +394,21 @@ var CASES = [
   {"who":"장준범","type":"Sealant","status":"완료","note":"PRR"},
   {"who":"장준범","type":"RF","status":"완료","note":"PRR"},
   {"who":"장준범","type":"발치","status":"완료"},
-  {"who":"장준범","type":"불소","status":"리퍼"},
+  {"who":"장준범","type":"불소","status":"완료"},
   {"who":"최태원","type":"Sealant","n":2,"status":"리퍼","note":"PRR"},
   {"who":"최태원","type":"RF","n":2,"status":"리퍼"},
   {"who":"최태원","type":"불소","status":"리퍼"},
   {"who":"황상원","type":"발치","status":"완료"},
   {"who":"황성훈","type":"RF","status":"완료"},
-  {"who":"황성훈","type":"불소","status":"완료"}
+  {"who":"황성훈","type":"불소","status":"완료"},
+  {"who":"황성훈","type":"발치","n":2,"status":"리퍼"}
 ];
+var MEMOS = {
+  "옥지온": ["pt.신우혁 이정우에게 어시리퍼 받음 (RF 2, 발치 1)", "pt.김예진 어시리퍼 예정", "pt.권나원 이동훈과 공동 OE"],
+  "이동훈": ["pt.김예진 옥지온 환자 대리 OE", "pt.권나원 옥지온과 공동 OE"],
+  "황상원": ["pt.손휘윤 장준범에게 어시리퍼 받음 (발치 1)"],
+  "황성훈": ["pt.이시원 발치 2건 어시리퍼 가능. 필요한 사람 황상원에게 케이스 제공"]
+};
 /* 기준: Sealant 와 RF 를 합쳐 8건이고 그중 Sealant · RF 가 각각 2건 이상, 발치 2건, 불소 2건. */
 var RULE = {sr:8, srEach:2, ext:2, fluoride:2};
 var TYPES = ["Sealant","RF","발치","불소"];
@@ -466,6 +481,7 @@ function memberCard(m){
     + barRow("발치", d["발치"], p["발치"], RULE.ext)
     + barRow("불소", d["불소"], p["불소"], RULE.fluoride)
     + "</div>"
+    + (MEMOS[m.who] ? '<div class="memo st-memo">'+MEMOS[m.who].map(function(t){ return '<div class="st-memo-line">'+esc(t).replace(/\([^)]*\)/g, '<span class="st-memo-group">$&</span>')+"</div>"; }).join("")+"</div>" : "")
     + "</article>";
 }
 function render(){
