@@ -298,6 +298,9 @@ html{scroll-behavior:auto}
 /* ==================================================================
    이 페이지(ST 현황) 전용
    ================================================================== */
+/* 칩 위 숫자 줄(.count)을 뺐으므로(사용자 요청), 다른 페이지에서 첫 줄이 시작하는 자리(고정 바 아래 14px)에
+   칩이 오도록 띄운다: 고정 바 아래 여백 4px + 10px */
+.st-view{padding-top:10px}
 /* 막대 범례 줄 */
 .st-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:-4px 2px 14px;color:var(--muted);font-size:13px;line-height:1.5}
 .st-key{display:inline-flex;align-items:center;gap:6px}
@@ -364,8 +367,7 @@ html{scroll-behavior:auto}
 <input class="search" id="q" type="search" placeholder="이름 검색" aria-label="이름 검색">
 </div>
 
-<div id="st-view" role="tabpanel" aria-labelledby="tab-ours">
-<p class="count" id="sum-count"></p>
+<div class="st-view" id="st-view" role="tabpanel" aria-labelledby="tab-ours">
 <div class="chips" id="sum-chips" role="group" aria-label="진행 상태별 보기"></div>
 <p class="st-legend"><span class="st-key done">완료</span><span class="st-key plan" id="key-plan">리퍼</span><span class="st-key">남음</span></p>
 <div class="grid" id="sum-grid"></div>
@@ -545,7 +547,6 @@ function tally(who, status){
   CASES.forEach(function(c){ if(c.who===who && c.status===status && c.type in t) t[c.type] += cnt(c); });
   return t;
 }
-function total(t){ return t.Sealant + t.RF + t["발치"] + t["불소"]; }
 /* 남은 건수. Sealant+RF 는 "합쳐서 8건"과 "각각 2건 이상"을 둘 다 채워야 하므로
    두 조건 중 더 많이 남은 쪽을 센다(예: Sealant 7 · RF 0 이면 1건이 아니라 2건). */
 function left(t, rule){
@@ -578,7 +579,7 @@ function member(who, v){
   var p = v==="ours" ? tally(who, "리퍼") : {"Sealant":0, "RF":0, "발치":0, "불소":0};
   var state = left(d, RULE)===0 ? "완료" : v==="others" && left(d, HALF)===0 ? "1학기 완료" : "진행 중";
   if (state==="진행 중" && v==="others" && OTHERS_NEXT[who] && left(splitPRR(plus(OTHERS[who], nextCounts(who))), HALF)===0) state = "1학기 완료 예정";
-  return {who:who, done:d, plan:p, nDone:total(d), nPlan:total(p), state:state};
+  return {who:who, done:d, plan:p, state:state};
 }
 
 /* 막대: 목표 건수만큼 칸을 놓고 완료 칸, 리퍼 칸, 남은 칸 순으로 칠한다. 리퍼가 있고 리퍼까지 끝내도
@@ -653,10 +654,7 @@ function render(){
     if(sumfilter!=="전체" && m.state!==sumfilter) return false;
     return !needle || norm(m.who).indexOf(needle)>-1;
   });
-  var nd = 0, np = 0;
-  rows.forEach(function(m){ nd += m.nDone; np += m.nPlan; });
-  /* 다른 조에는 리퍼가 없어서 리퍼 건수와 범례의 리퍼를 뺀다 */
-  document.getElementById("sum-count").textContent = rows.length+"명 · 완료 "+nd+"건"+(view==="ours" ? " · 리퍼 "+np+"건" : "");
+  /* 다른 조에는 리퍼가 없어서 범례의 리퍼를 뺀다 */
   document.getElementById("key-plan").hidden = view!=="ours";
   document.getElementById("sum-empty").hidden = rows.length>0;
   document.getElementById("sum-grid").innerHTML = rows.map(memberCard).join("");
