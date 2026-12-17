@@ -37,6 +37,8 @@
   /* 강조색(파랑): 선택된 탭 밑줄, 전화 버튼, 초점 표시, ST 현황 막대 */
   --accent:#2760d8; --on-accent:#fff; --accent-mid:#98b3ea; --accent-soft:#e4eaf6; --accent-ink:#183d8b;
   --focus:var(--accent-ink);
+  /* ST 통계 그래프 기둥: 건수가 적은 칸은 --chart-lo, 많은 칸일수록 --chart-hi 쪽으로 섞는다(많을수록 진하게) */
+  --chart-lo:#b5c8ef; --chart-hi:#2760d8;
   /* 분류색: 배정=파랑, 방문=초록, 보류=노랑, 공식미확인=진노랑, 제외·불가능=빨강, 비센터=보라, 그 외=회색 */
   --assign-soft:#e4eaf6; --assign-ink:#2760d8;
   --visit:#208646; --on-visit:#fff; --visit-soft:#e6f4eb; --visit-ink:#1b7e3f;
@@ -64,6 +66,9 @@
   --accent-mid:#6c93ea; --accent-soft:#22304f; --accent-ink:#a6bbe8;
   /* 초점 테두리는 어두운 배경 위에 바로 놓이므로 남색 대신 밝은 파랑을 쓴다 */
   --focus:var(--accent);
+  /* 그래프 기둥: 라이트처럼 옅은 끝을 두면 어두운 남색이 되어 회색 상자에 묻혔다.
+     다크는 진한 파랑 → 밝은 파랑(많을수록 밝게), 채도는 살린다 */
+  --chart-lo:#24479a; --chart-hi:#5b8cff;
   --assign-soft:#22304f; --assign-ink:#a6bbe8;
   --visit:#45c473; --on-visit:#0f2417; --visit-soft:#1d3a27; --visit-ink:#a6e8be;
   --amber-soft:#3d3319; --amber-ink:#e8d8a6;
@@ -138,7 +143,7 @@ button,input{min-height:44px;font:inherit}
 /* ---------- 5. 상단 탭 ----------
    상자·바탕·그림자 없이 글자만. 선택된 탭만 굵은 글씨 + 파란 밑줄로 표시한다
    (분류색과 상관없이 밑줄은 항상 --accent). 개수는 이름 아래 작게.
-   탭 수만큼 같은 폭으로 나눈다(센터 페이지 6개, ST 현황 2개). */
+   탭 수만큼 같은 폭으로 나눈다(센터 페이지 6개, ST 현황 3개). */
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .tab{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
@@ -345,6 +350,82 @@ html{scroll-behavior:auto}
 .st-memo-group{white-space:nowrap}
 /* 기준을 다 채운 사람의 배지: 막대와 같은 파랑 계열(옅은 바탕 + 진한 글자) */
 .badge.done{background:var(--accent-soft);color:var(--accent-ink)}
+/* ---------- 통계 탭 ----------
+   카드(.card) 세 장: 평균 · 조별 평균 · 순위. 휴대폰에서는 한 줄로 쌓고, 넓은 화면에서는
+   왼쪽에 평균 · 조별 평균, 오른쪽에 긴 순위를 둔다(세 칸으로 나누면 순위 칸이 좁아서 이름이 줄을 바꿨다). */
+.st-stats{display:grid;gap:12px;align-items:start}
+.st-stats-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(min-width:641px){.st-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 평균: 사람 카드와 같은 줄(이름 | 칸 막대 | 평균/기준) 세 개 아래에 "몇 건에 몇 명" 그래프 세 개(사용자가 고른 시안).
+   그래프 상자는 카드 메모(.memo)와 같은 회색 면. Sealant+RF 는 한 줄 전체, 발치 · 불소는 반씩 나란히 */
+.st-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.st-chart.wide{grid-column:1/-1}
+.st-chart-title{margin-bottom:8px;font-size:12.5px;font-weight:600}
+/* 그래프 = 세로 눈금 | 그림 칸, 그 밑에 가로 눈금. 눈금 글자는 리퍼 칸 밑 숫자(.st-at)와 같은 11px */
+.st-plot{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px}
+.st-yaxis,.st-area{position:relative}
+.st-yaxis{min-width:14px}
+.st-yaxis span{position:absolute;right:0;transform:translateY(50%);color:var(--muted);font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+/* 바닥선은 진하게, 눈금선은 옅게(--line 은 회색 상자 위에서 거의 안 보여서 --line-strong) */
+.st-area{border-bottom:1px solid var(--muted)}
+.st-gridline{position:absolute;left:0;right:0;border-top:1px solid var(--line-strong)}
+/* 기둥: 파란 단색은 무거워 보여서(사용자가 시안 중에 고름) 건수가 많은 칸일수록 진한 파랑.
+   0건 칸이 --chart-lo, 가장 많은 건수 칸이 --chart-hi 이고 그 사이는 스크립트가 주는 --t 만큼 섞는다.
+   바닥에 붙은 쪽은 각지고 위만 4px 둥글게, 위에 사람 수 */
+.st-cols{position:absolute;inset:0;display:grid}
+.st-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0}
+.st-col i{display:block;width:62%;max-width:20px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--chart-hi) var(--t),var(--chart-lo))}
+.st-col b{color:var(--ink);font-size:11px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.st-xaxis{grid-column:2;display:grid;margin-top:4px}
+.st-xaxis span{color:var(--muted);font-size:11px;line-height:1;text-align:center;white-space:nowrap}
+/* 표(조별 평균 · 순위): 선 없이 줄 간격만. 머리줄은 회색 작은 글자.
+   칸 모서리를 둥글게 하려면(아래 우리 조 강조) collapse 가 아니라 separate 여야 해서, 칸 사이는 0 으로 붙인다 */
+.st-table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.st-table th{padding:4px 0 6px;color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+.st-table td{padding:6px 0;color:var(--muted);font-size:13.5px;white-space:nowrap}
+/* 평균 막대(avgBar)의 마지막 칸: 평균의 소수 몫(--f)만큼만 완료 파랑, 나머지는 남은 칸 회색 */
+.st-bar .part{background:linear-gradient(90deg,var(--accent) var(--f),var(--line) var(--f))}
+/* 조별 평균: 조 | Sealant+RF | 발치 | 불소. 칸마다 숫자 위, 막대 아래(왼쪽 맞춤).
+   막대는 사람 카드와 같은 칸 막대(1건 = 1칸, 기준 건수만큼)이고 조 평균만큼 채운다 */
+/* 조 이름은 숫자와 같은 줄(글자 바닥)에 맞춘다. 칸 안쪽 첫 줄이 숫자라서 baseline 이면 된다 */
+.st-cmp th,.st-cmp td{text-align:left;vertical-align:baseline}
+.st-cmp tr>*+*{padding-left:14px}
+/* 숫자가 주인공이라 막대는 사람 카드의 Sealant · RF 하위 막대처럼 얇게 */
+.st-cmp .st-bar{height:4px}
+/* 줄 머리(조 이름)는 머리줄(th)의 회색 작은 글자가 아니라 본문 글자로. 인원수는 뺐다(사용자 요청).
+   굵기는 순위의 이름과 같은 500, 숫자는 600(700 은 24개가 모여 표가 너무 무거웠다. 사용자 요청) */
+.st-cmp .st-cmp-g{width:1%;padding:6px 0;color:var(--ink);font-size:13.5px;font-weight:500}
+.st-cmp-v{display:flex;flex-direction:column;gap:5px}
+.st-cmp-v b{color:var(--ink);font-size:15px;font-weight:600}
+/* 순위: 순위 | 이름 + 조 배지 | Sealant+RF · 발치 · 불소 | 합계. 숫자는 오른쪽 맞춤, 이름 칸이 남는 폭을 다 가진다 */
+.st-rank th,.st-rank td{text-align:right}
+.st-rank tr>*+*{padding-left:10px}
+.st-rank .st-l{text-align:left}
+/* 이름은 500: 사용자 요청으로 600 에서 한 단계 얇게. 합계(700)와 차이가 나서 숫자가 더 눈에 띈다 */
+.st-rank td.st-who{width:100%;color:var(--ink);font-size:15px;font-weight:500;white-space:normal}
+.st-rank .st-sum{color:var(--ink);font-size:15px;font-weight:700}
+/* 검색해서 아무도 없을 때: 카드 안이라 목록 탭의 "없어요"보다 위아래를 줄인다 */
+.st-rank+.empty{padding:24px 0 12px}
+/* 우리 조(5조) 강조(사용자가 시안 중에 고름): 조별 평균 · 순위 모두 그 줄에 회색 바탕(--chip, 카드 메모와 같은 면),
+   순위는 거기에 파란 조 배지(.badge.g5). 바탕은 글자 칸 밖으로 8px 넓히고(그림자라서 자리는 그대로),
+   붙어 있는 줄끼리는 한 덩어리 네모로 이어 덩어리의 양 끝만 둥글게(12px, 메뉴 항목과 같은 크기) */
+.st-table tr.mine>*{background:var(--chip)}
+.st-table tr.mine>*:first-child{box-shadow:-8px 0 0 var(--chip)}
+.st-table tr.mine>*:last-child{box-shadow:8px 0 0 var(--chip)}
+.st-table tr.top>*:first-child{border-top-left-radius:12px}
+.st-table tr.top>*:last-child{border-top-right-radius:12px}
+.st-table tr.bottom>*:first-child{border-bottom-left-radius:12px}
+.st-table tr.bottom>*:last-child{border-bottom-right-radius:12px}
+/* 순위 카드 제목 줄: 왼쪽 "순위", 오른쪽 범위 고르기(전체 · 1조~8조).
+   고르기는 제목 메뉴와 같은 모양(글자 + 꺾쇠, 누르면 떠 있는 목록)이고 카드 제목보다 한 단계 작게.
+   누르는 높이는 44px 이지만 위아래 -11px 여백으로 제목 줄 높이는 다른 카드와 같다. 목록은 오른쪽 끝에 맞춰 연다. */
+.st-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.st-pick{position:relative;font-size:14px;font-weight:600}
+.st-pick .title-btn{margin:-11px 0}
+.st-pick .title-btn svg{width:16px;height:16px}
+.st-pick .nav-menu{top:calc(100% + 10px);right:-8px;left:auto;min-width:140px;transform-origin:top right}
+.st-pick .nav-item{width:100%;cursor:pointer;text-align:left}
+.st-pick .nav-item[aria-checked="true"]{font-weight:700}
 </style>
 </head>
 <body>
@@ -360,18 +441,22 @@ html{scroll-behavior:auto}
 </div>
 </div>
 <div class="toolbar">
-<div class="tabs" role="tablist" aria-label="조">
+<div class="tabs" role="tablist" aria-label="보기">
 <button class="tab" id="tab-ours" role="tab" aria-selected="true" aria-controls="st-view" tabindex="0"><span class="tab-label"><span class="tab-full">우리 조</span><span class="tab-short">우리 조</span></span><span class="tab-count" id="tab-ours-count"></span></button>
 <button class="tab" id="tab-others" role="tab" aria-selected="false" aria-controls="st-view" tabindex="-1"><span class="tab-label"><span class="tab-full">다른 조</span><span class="tab-short">다른 조</span></span><span class="tab-count" id="tab-others-count"></span></button>
+<button class="tab" id="tab-stats" role="tab" aria-selected="false" aria-controls="st-view" tabindex="-1"><span class="tab-label"><span class="tab-full">통계</span><span class="tab-short">통계</span></span><span class="tab-count" id="tab-stats-count"></span></button>
 </div>
 <input class="search" id="q" type="search" placeholder="이름 검색" aria-label="이름 검색">
 </div>
 
 <div class="st-view" id="st-view" role="tabpanel" aria-labelledby="tab-ours">
+<div id="list-view">
 <div class="chips" id="sum-chips" role="group" aria-label="진행 상태별 보기"></div>
 <p class="st-legend"><span class="st-key done">완료</span><span class="st-key plan" id="key-plan">리퍼</span><span class="st-key">남음</span></p>
 <div class="grid" id="sum-grid"></div>
 <div class="empty" id="sum-empty" hidden>없어요</div>
+</div>
+<div class="st-stats" id="stats-view" hidden></div>
 </div>
 </div>
 
@@ -638,7 +723,197 @@ function memberCard(m){
     + (memo ? '<div class="memo st-memo">'+memo.map(function(t){ return '<div class="st-memo-line">'+esc(t).replace(/\([^)]*\)/g, '<span class="st-memo-group">$&</span>')+"</div>"; }).join("")+"</div>" : "")
     + "</article>";
 }
+
+/* ---------- 통계 탭 ----------
+   두 조를 합친 전체. 우리 조는 완료만(리퍼는 빼고), 다른 조는 PRR 을 나눈 뒤의 건수.
+   아직 기록이 없는 사람도 0건으로 평균에 넣는다.
+   한 줄 = [이름, 건수 세기, 기준 건수, 순위 머리줄 이름(칸이 좁아서 "Seal+RF", 사용자가 정함)] */
+var STAT_COLS = [
+  ["Sealant+RF", function(d){ return d.Sealant + d.RF; }, RULE.sr, "Seal+RF"],
+  ["발치", function(d){ return d["발치"]; }, RULE.ext, "발치"],
+  ["불소", function(d){ return d["불소"]; }, RULE.fluoride, "불소"]
+];
+/* 평균 막대: 사람 카드처럼 기준 건수만큼 칸을 놓고(1건 = 1칸) 평균만큼 채운다. 마지막 칸은 소수 몫만 칠한다(.part) */
+function avgBar(a, goal){
+  var cells = "";
+  for (var i = 0; i < goal; i++){
+    var f = Math.max(0, Math.min(1, a - i));
+    cells += f >= 1 ? '<span class="d"></span>' : f > 0 ? '<span class="part" style="--f:'+Math.round(f * 100)+'%"></span>' : "<span></span>";
+  }
+  return '<span class="st-bar" aria-hidden="true">'+cells+"</span>";
+}
+function everyone(){
+  return LIST.ours.map(function(w){ return member(w, "ours"); })
+    .concat(LIST.others.map(function(w){ return member(w, "others"); }));
+}
+function avgOf(list, f){
+  var s = 0;
+  list.forEach(function(m){ s += f(m.done); });
+  return list.length ? s / list.length : 0;
+}
+function dec1(x){ return (Math.round(x * 10) / 10).toFixed(1); }
+/* 평균 카드: 사람 카드와 같은 줄 세 개(평균을 기준 건수 대비로), 그 아래 "몇 건에 몇 명" 그래프 세 개.
+   세로 눈금은 그래프마다 그 그래프의 가장 큰 기둥에 맞춘다(사용자 요청: 고정 눈금 40 은 Sealant+RF 에 맞지 않았다).
+   눈금 간격은 1 · 2 · 5 · 10 · 20 · 50 … 중 칸이 세 개 이하가 되는 가장 작은 값. 기준을 넘는 사람은 마지막 칸(기준 건수)에 넣는다.
+   그림 칸 = 기둥 최대 높이(CHART_H) + 그 위 사람 수 글자 자리(CHART_HEAD) */
+var CHART_H = 64, CHART_HEAD = 14;
+function axisStep(top){
+  for (var p = 1; ; p *= 10){
+    var s = [1, 2, 5].map(function(m){ return m * p; }).filter(function(s){ return Math.ceil(top / s) <= 3; });
+    if (s.length) return s[0];
+  }
+}
+function avgCard(all){
+  var hs = STAT_COLS.map(function(c){
+    var h = [];
+    for (var i = 0; i <= c[2]; i++) h[i] = 0;
+    all.forEach(function(m){ h[Math.min(c[1](m.done), c[2])]++; });
+    return h;
+  });
+  function chart(k){
+    var h = hs[k], top = Math.max.apply(null, h), step = axisStep(top), ymax = Math.max(step, Math.ceil(top / step) * step), ticks = [];
+    for (var t = 0; t <= ymax; t += step) ticks.push(t);
+    function y(v){ return Math.round(v / ymax * CHART_H); }
+    var cols = "grid-template-columns:repeat("+h.length+",minmax(0,1fr))", hgt = "height:"+(CHART_H + CHART_HEAD)+"px";
+    return '<div class="memo st-chart'+(k===0 ? " wide" : "")+'" role="img" aria-label="'+esc(STAT_COLS[k][0])+" "+h.map(function(v, i){ return i+"건 "+v+"명"; }).join(", ")+'">'
+      + '<div class="st-chart-title">'+esc(STAT_COLS[k][0])+'</div><div class="st-plot">'
+      + '<div class="st-yaxis" style="'+hgt+'">'+ticks.map(function(v){ return '<span style="bottom:'+y(v)+'px">'+v+"</span>"; }).join("")+"</div>"
+      + '<div class="st-area" style="'+hgt+'">'
+      +   ticks.slice(1).map(function(v){ return '<span class="st-gridline" style="bottom:'+y(v)+'px"></span>'; }).join("")
+      +   '<div class="st-cols" style="'+cols+'">'+h.map(function(v, i){
+            var t = Math.round(i / (h.length - 1) * 100);  // 진하기: 0건 0% → 가장 많은 건수 100%
+            return '<span class="st-col">'+(v ? "<b>"+v+'</b><i style="height:'+Math.max(2, y(v))+"px;--t:"+t+'%"></i>' : "")+"</span>";
+          }).join("")+"</div>"
+      + "</div>"
+      + '<div class="st-xaxis" style="'+cols+'">'+h.map(function(v, i){ return "<span>"+i+"건</span>"; }).join("")+"</div>"
+      + "</div></div>";
+  }
+  return '<article class="card"><h3>평균</h3><div class="st-rows">'
+    + STAT_COLS.map(function(c){
+        var a = avgOf(all, c[1]);
+        return '<span class="st-label">'+esc(c[0])+'</span><span class="st-meter">'+avgBar(a, c[2])+'</span><span class="st-num"><b>'+dec1(a)+"</b>/"+c[2]+"</span>";
+      }).join("")
+    + '</div><div class="st-charts">'+chart(0)+chart(1)+chart(2)+"</div></article>";
+}
+/* 우리 조(5조) 강조: 표의 줄에 class="mine" 을 달고, 바로 위 · 아래 줄도 우리 조면 한 덩어리로 잇는다
+   (덩어리의 첫 줄에 top, 끝 줄에 bottom → 그 끝만 둥글게). flags 는 줄마다 우리 조인지 */
+var OUR_GROUP = groupOf(MEMBERS[0]);
+function mineRow(flags, i){
+  if(!flags[i]) return "<tr>";
+  return '<tr class="mine'+(flags[i-1] ? "" : " top")+(flags[i+1] ? "" : " bottom")+'">';
+}
+/* 조별 평균. 막대는 1등 조가 아니라 기준 건수(Sealant+RF 8 · 발치 2 · 불소 2) 대비로 채운다(사용자 요청) */
+function groupCard(all){
+  var byWho = {};
+  all.forEach(function(m){ byWho[m.who] = m; });
+  var rows = Object.keys(GROUPS).map(function(g){
+    var ms = GROUPS[g].filter(function(w){ return byWho[w]; }).map(function(w){ return byWho[w]; });
+    return {g:g, n:ms.length, v:STAT_COLS.map(function(c){ return avgOf(ms, c[1]); })};
+  }).filter(function(r){ return r.n; });
+  var mine = rows.map(function(r){ return r.g===OUR_GROUP; });
+  return '<article class="card"><h3>조별 평균</h3><table class="st-table st-cmp"><thead><tr><td></td>'
+    + STAT_COLS.map(function(c){ return '<th scope="col">'+esc(c[0])+"</th>"; }).join("")
+    + "</tr></thead><tbody>"
+    + rows.map(function(r, k){
+        return mineRow(mine, k)+'<th scope="row" class="st-cmp-g">'+esc(r.g)+"</th>"
+          + r.v.map(function(v, i){
+              return '<td><span class="st-cmp-v"><b>'+dec1(v)+"</b>"+avgBar(v, STAT_COLS[i][2])+"</span></td>";
+            }).join("")
+          + "</tr>";
+      }).join("")
+    + "</tbody></table></article>";
+}
+/* 순위: 완료 건수 합계(Sealant + RF + 발치 + 불소)가 많은 순. 같으면 같은 순위(1, 2, 2, 4 …)이고 이름순.
+   오른쪽 위에서 범위(전체 · 1조~8조)를 고르면 그 안에서 다시 순위를 매긴다(사용자 요청).
+   검색하면 이름이 맞는 줄만 남기되 순위 숫자는 고른 범위 기준 그대로 */
+var rankGroup = "전체";
+var CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function doneSum(d){ return d.Sealant + d.RF + d["발치"] + d["불소"]; }
+function rankPicker(){
+  return '<div class="st-pick"><button class="title-btn" id="rank-pick" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="rank-menu" aria-label="순위 범위 '+esc(rankGroup)+'">'+esc(rankGroup)+CHEVRON+"</button>"
+    + '<div class="nav-menu" id="rank-menu" role="menu" hidden>'
+    + ["전체"].concat(Object.keys(GROUPS)).map(function(o){
+        var on = o===rankGroup;
+        return '<button class="nav-item" type="button" role="menuitemradio" aria-checked="'+on+'" data-g="'+esc(o)+'">'+esc(o)+(on ? CHECK : "")+"</button>";
+      }).join("")
+    + "</div></div>";
+}
+function rankCard(all, needle){
+  var pool = rankGroup==="전체" ? all : all.filter(function(m){ return groupOf(m.who)===rankGroup; });
+  pool.forEach(function(m){ m.sum = doneSum(m.done); });
+  var list = pool.slice().sort(function(a, b){ return b.sum - a.sum || a.who.localeCompare(b.who, "ko"); });
+  list.forEach(function(m, i){ m.rank = i && m.sum===list[i-1].sum ? list[i-1].rank : i + 1; });
+  var rows = list.filter(function(m){ return !needle || norm(m.who).indexOf(needle)>-1; });
+  /* 우리 조 강조는 전체를 볼 때만(우리 조만 고르면 모든 줄이 칠해져서 뜻이 없다) */
+  var mine = rows.map(function(m){ return rankGroup==="전체" && groupOf(m.who)===OUR_GROUP; });
+  return '<article class="card"><div class="st-card-head"><h3>순위</h3>'+rankPicker()+"</div>"
+    + '<table class="st-table st-rank"><thead><tr><th scope="col" class="st-l">순위</th><th scope="col" class="st-l">이름</th>'
+    + STAT_COLS.map(function(c){ return '<th scope="col">'+esc(c[3])+"</th>"; }).join("")
+    + '<th scope="col">합계</th></tr></thead><tbody>'
+    + rows.map(function(m, k){
+        /* 한 조만 볼 때는 줄마다 같은 조 배지라서 뺀다. 우리 조 배지는 센터 페이지의 5조와 같은 파랑(.badge.g5) */
+        var g = rankGroup==="전체" ? groupOf(m.who) : "";
+        return mineRow(mine, k)+'<td class="st-l">'+m.rank+'</td><td class="st-l st-who">'+esc(m.who)+(g ? BADGE_GAP+'<span class="badge'+(mine[k] ? " g5" : "")+'">'+esc(g)+"</span>" : "")+"</td>"
+          + STAT_COLS.map(function(c){ return "<td>"+c[1](m.done)+"</td>"; }).join("")
+          + '<td class="st-sum">'+m.sum+"</td></tr>";
+      }).join("")
+    + "</tbody></table>"
+    + (rows.length ? "" : '<div class="empty">없어요</div>')
+    + "</article>";
+}
+function renderStats(){
+  var all = everyone(), needle = norm(q.value.trim());
+  document.getElementById("stats-view").innerHTML =
+    '<div class="st-stats-col">'+avgCard(all)+groupCard(all)+"</div>"
+    + '<div class="st-stats-col">'+rankCard(all, needle)+"</div>";
+}
+/* 순위 범위 메뉴. 통계 화면은 다시 그릴 때마다 통째로 바뀌므로 이벤트는 바깥(#stats-view · document)에 한 번만 건다.
+   동작은 제목 메뉴와 같다: 바깥을 누르거나 Esc 면 닫히고, 키보드로 열면 지금 범위에 초점, 위·아래 화살표로 옮긴다. */
+(function(){
+  var box = document.getElementById("stats-view");
+  function btn(){ return document.getElementById("rank-pick"); }
+  function menu(){ return document.getElementById("rank-menu"); }
+  function setOpen(open, focusBtn){
+    var b = btn(), m = menu();
+    if(!b || !m) return;
+    b.setAttribute("aria-expanded", open);
+    m.hidden = !open;
+    if(!open && focusBtn) b.focus();
+  }
+  box.addEventListener("click", function(ev){
+    var item = ev.target.closest("#rank-menu .nav-item");
+    if(item){ rankGroup = item.dataset.g; render(); btn().focus(); return; }
+    if(ev.target.closest("#rank-pick")){
+      var open = menu().hidden;
+      setOpen(open);
+      if(open && ev.detail===0) menu().querySelector('[aria-checked="true"]').focus();
+    }
+  });
+  document.addEventListener("click", function(ev){
+    var m = menu();
+    if(m && !m.hidden && !ev.target.closest(".st-pick")) setOpen(false);
+  });
+  document.addEventListener("keydown", function(ev){
+    var m = menu();
+    if(!m || m.hidden) return;
+    if(ev.key==="Escape"){ ev.preventDefault(); setOpen(false, true); return; }
+    if(ev.key!=="ArrowDown" && ev.key!=="ArrowUp") return;
+    var items = Array.prototype.slice.call(m.querySelectorAll(".nav-item")), i = items.indexOf(document.activeElement), n = items.length;
+    ev.preventDefault();
+    items[i<0 ? (ev.key==="ArrowDown" ? 0 : n-1) : (i + (ev.key==="ArrowDown" ? 1 : n-1)) % n].focus();
+  });
+  box.addEventListener("focusout", function(ev){
+    var m = menu(), to = ev.relatedTarget;
+    if(m && !m.hidden && to && !to.closest(".st-pick")) setOpen(false);
+  });
+})();
+
 function render(){
+  var stats = view==="stats";
+  document.getElementById("list-view").hidden = stats;
+  document.getElementById("stats-view").hidden = !stats;
+  if (stats) return renderStats();
   var all = LIST[view].map(function(w){ return member(w, view); }), sumfilter = filters[view];
   /* 칩은 상태마다 하나씩이고 겹치지 않는다(칩 숫자를 더하면 전체) */
   var states = view==="others" ? ["진행 중", "1학기 완료 예정", "1학기 완료", "완료"] : ["진행 중", "완료"];
@@ -661,7 +936,8 @@ function render(){
 }
 document.getElementById("tab-ours-count").textContent = LIST.ours.length+"명";
 document.getElementById("tab-others-count").textContent = LIST.others.length+"명";
-var TAB_ORDER = ["ours","others"];
+document.getElementById("tab-stats-count").textContent = (LIST.ours.length + LIST.others.length)+"명";
+var TAB_ORDER = ["ours","others","stats"];
 function setView(v){
   view = v;
   TAB_ORDER.forEach(function(t){

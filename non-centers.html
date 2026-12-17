@@ -37,6 +37,8 @@
   /* 강조색(파랑): 선택된 탭 밑줄, 전화 버튼, 초점 표시, ST 현황 막대 */
   --accent:#2760d8; --on-accent:#fff; --accent-mid:#98b3ea; --accent-soft:#e4eaf6; --accent-ink:#183d8b;
   --focus:var(--accent-ink);
+  /* ST 통계 그래프 기둥: 건수가 적은 칸은 --chart-lo, 많은 칸일수록 --chart-hi 쪽으로 섞는다(많을수록 진하게) */
+  --chart-lo:#b5c8ef; --chart-hi:#2760d8;
   /* 분류색: 배정=파랑, 방문=초록, 보류=노랑, 공식미확인=진노랑, 제외·불가능=빨강, 비센터=보라, 그 외=회색 */
   --assign-soft:#e4eaf6; --assign-ink:#2760d8;
   --visit:#208646; --on-visit:#fff; --visit-soft:#e6f4eb; --visit-ink:#1b7e3f;
@@ -64,6 +66,9 @@
   --accent-mid:#6c93ea; --accent-soft:#22304f; --accent-ink:#a6bbe8;
   /* 초점 테두리는 어두운 배경 위에 바로 놓이므로 남색 대신 밝은 파랑을 쓴다 */
   --focus:var(--accent);
+  /* 그래프 기둥: 라이트처럼 옅은 끝을 두면 어두운 남색이 되어 회색 상자에 묻혔다.
+     다크는 진한 파랑 → 밝은 파랑(많을수록 밝게), 채도는 살린다 */
+  --chart-lo:#24479a; --chart-hi:#5b8cff;
   --assign-soft:#22304f; --assign-ink:#a6bbe8;
   --visit:#45c473; --on-visit:#0f2417; --visit-soft:#1d3a27; --visit-ink:#a6e8be;
   --amber-soft:#3d3319; --amber-ink:#e8d8a6;
@@ -138,7 +143,7 @@ button,input{min-height:44px;font:inherit}
 /* ---------- 5. 상단 탭 ----------
    상자·바탕·그림자 없이 글자만. 선택된 탭만 굵은 글씨 + 파란 밑줄로 표시한다
    (분류색과 상관없이 밑줄은 항상 --accent). 개수는 이름 아래 작게.
-   탭 수만큼 같은 폭으로 나눈다(센터 페이지 6개, ST 현황 2개). */
+   탭 수만큼 같은 폭으로 나눈다(센터 페이지 6개, ST 현황 3개). */
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .tab{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
