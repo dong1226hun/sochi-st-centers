@@ -138,7 +138,7 @@ button,input{min-height:44px;font:inherit}
 /* ---------- 5. 상단 탭 ----------
    상자·바탕·그림자 없이 글자만. 선택된 탭만 굵은 글씨 + 파란 밑줄로 표시한다
    (분류색과 상관없이 밑줄은 항상 --accent). 개수는 이름 아래 작게.
-   탭 수만큼 같은 폭으로 나눈다(센터 페이지 6개, ST 현황 3개). */
+   탭 수만큼 같은 폭으로 나눈다(센터 페이지 6개, ST 현황 2개). */
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .tab{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
@@ -357,19 +357,25 @@ html{scroll-behavior:auto}
 </div>
 </div>
 <div class="toolbar">
+<div class="tabs" role="tablist" aria-label="조">
+<button class="tab" id="tab-ours" role="tab" aria-selected="true" aria-controls="st-view" tabindex="0"><span class="tab-label"><span class="tab-full">우리 조</span><span class="tab-short">우리 조</span></span><span class="tab-count" id="tab-ours-count"></span></button>
+<button class="tab" id="tab-others" role="tab" aria-selected="false" aria-controls="st-view" tabindex="-1"><span class="tab-label"><span class="tab-full">다른 조</span><span class="tab-short">다른 조</span></span><span class="tab-count" id="tab-others-count"></span></button>
+</div>
 <input class="search" id="q" type="search" placeholder="이름 검색" aria-label="이름 검색">
 </div>
 
+<div id="st-view" role="tabpanel" aria-labelledby="tab-ours">
 <p class="count" id="sum-count"></p>
 <div class="chips" id="sum-chips" role="group" aria-label="진행 상태별 보기"></div>
-<p class="st-legend"><span class="st-key done">완료</span><span class="st-key plan">리퍼</span><span class="st-key">남음</span></p>
+<p class="st-legend"><span class="st-key done">완료</span><span class="st-key plan" id="key-plan">리퍼</span><span class="st-key">남음</span></p>
 <div class="grid" id="sum-grid"></div>
 <div class="empty" id="sum-empty" hidden>없어요</div>
+</div>
 </div>
 
 <script>
 /* ---------- ST 현황 데이터 ----------
-   MEMBERS: 보여 줄 순서대로 8명.
+   MEMBERS: 우리 조. 보여 줄 순서대로 8명.
    CASES: 한 줄이 한 번의 치료 기록. 같은 날 같은 사람이 같은 곳에서 같은 치료를
    여러 건 했으면 n 에 건수를 적는다(없으면 1건).
      who     MEMBERS 중 한 명
@@ -421,11 +427,109 @@ var MEMOS = {
   "황상원": ["pt.손휘윤 장준범에게 어시리퍼 받음 (발치 1)"],
   "황성훈": ["pt.이름모름 (RF 1, 불소 1)", "pt.이시원 (발치 4)", "pt.이시원 발치 2건 어시리퍼 가능. 필요한 사람 황상원에게 케이스 제공"]
 };
-/* 기준: Sealant 와 RF 를 합쳐 8건이고 그중 Sealant · RF 가 각각 2건 이상, 발치 2건, 불소 2건. */
+/* 다른 조: 체어배정표에서 12/17까지 초록·노랑(= 배정되어 진행)인 술식 건수. 소아치과 칸과, 소아치과 칸이 차서 옮겨 적은
+   보철과 · 치주과 칸의 소치 술식을 센다. 예약 한 번 = 1건,
+   "RF+불소" 는 RF 1 + 불소 1. 우리 조 8명과 사용자가 뺀 학생을 제외한 명단이고, 화면에는 이름순으로 보인다.
+   PRR 은 그대로 적어 두고 화면에서 Sealant · RF 로 나눈다(splitPRR). 리퍼는 없다. */
+var OTHERS = {
+  "경한수":{},
+  "김다빈":{},
+  "김동민":{"RF":1,"PRR":3,"발치":1},
+  "김민수":{},
+  "김성준":{},
+  "김소연":{},
+  "김준형":{},
+  "김지혁":{"Sealant":1,"PRR":3,"불소":1},
+  "김태우":{"Sealant":2,"PRR":1,"발치":1},
+  "김태하":{"Sealant":1,"PRR":4,"발치":2},
+  "김하민":{"RF":2,"발치":2},
+  "남유진":{"Sealant":3,"PRR":1,"발치":1,"불소":1},
+  "남현서":{"Sealant":2,"PRR":1},
+  "문성원":{"Sealant":1},
+  "문성혁":{},
+  "박규민":{"Sealant":1,"PRR":2},
+  "박예찬":{"Sealant":1,"RF":1,"발치":1,"불소":1},
+  "박은영":{"Sealant":2,"RF":2,"발치":1},
+  "박재성":{"Sealant":1,"PRR":2,"불소":2},
+  "박재진":{},
+  "박조은":{},
+  "박주상":{},
+  "박준서":{},
+  "배재준":{"PRR":4,"발치":1,"불소":1},
+  "변성중":{"Sealant":3,"PRR":1,"불소":1},
+  "손채은":{"Sealant":3,"RF":1,"발치":1},
+  "심수정":{"Sealant":1,"PRR":2,"발치":1},
+  "우정덕":{},
+  "유연경":{"RF":1,"PRR":3,"발치":1,"불소":1},
+  "유지원":{"RF":2,"발치":1},
+  "윤강훈":{"RF":2,"불소":1},
+  "윤경인":{},
+  "이민규":{"RF":1,"발치":1},
+  "이민석":{},
+  "이서현":{"PRR":3,"발치":1,"불소":1},
+  "이원영":{"RF":2,"PRR":1,"발치":1},
+  "이재은":{"Sealant":2,"RF":1,"PRR":3,"발치":1,"불소":1},
+  "이재현":{},
+  "이정범":{},
+  "이주원":{"Sealant":3,"RF":1,"발치":1,"불소":1},
+  "이현도":{"Sealant":2,"PRR":1,"불소":1},
+  "이홍경":{"RF":3,"발치":1},
+  "조혜령":{"RF":2,"발치":1},
+  "차준영":{"RF":1,"발치":1,"불소":1},
+  "최겸준":{"PRR":1},
+  "최영준":{"Sealant":1,"PRR":1,"발치":1},
+  "최유로":{"Sealant":3},
+  "하승환":{"Sealant":1,"RF":1,"PRR":1,"발치":1},
+  "황보윤":{"Sealant":3,"발치":1,"불소":1},
+  "황상욱":{"RF":3,"발치":1,"불소":1}
+};
+/* 다른 조에서 12/18 이후 날짜에 적힌 술식. 예약 한 번이 한 항목이고 ok 는 초록·노랑으로 배정됐는지(false 는 아직 확정 안 된 신청).
+   배정과 신청을 모두 더해서 절반을 채우는 사람에게 "1학기 완료 예정" 배지를 단다(사용자가 정함). 카드 메모는 memoLines.
+   막대에는 넣지 않는다. */
+var OTHERS_NEXT = {
+  "김태하":[{"date":"12/22(화)","types":["Sealant"],"ok":true}],
+  "김하민":[{"date":"12/21(월)","types":["RF","불소"],"ok":true}],
+  "남현서":[{"date":"12/21(월)","types":["Sealant"],"ok":true}],
+  "박규민":[{"date":"12/22(화)","types":["RF"],"ok":true}],
+  "박재성":[{"date":"12/22(화)","types":["Sealant"],"ok":true}],
+  "박재진":[{"date":"12/31(목)","types":["RF"],"ok":false}],
+  "배재준":[{"date":"12/22(화)","types":["Sealant"],"ok":true}],
+  "손채은":[{"date":"12/22(화)","types":["PRR"],"ok":true},{"date":"12/28(월)","types":["불소"],"ok":false}],
+  "심수정":[{"date":"12/28(월)","types":["PRR","불소"],"ok":false},{"date":"12/31(목)","types":["PRR","불소"],"ok":false}],
+  "유지원":[{"date":"12/28(월)","types":["RF"],"ok":false},{"date":"12/31(목)","types":["RF"],"ok":false}],
+  "이민석":[{"date":"12/28(월)","types":["PRR"],"ok":false}],
+  "이서현":[{"date":"12/22(화)","types":["RF"],"ok":true}],
+  "이원영":[{"date":"12/22(화)","types":["RF"],"ok":true}],
+  "이현도":[{"date":"12/21(월)","types":["PRR","발치"],"ok":true}],
+  "이홍경":[{"date":"12/31(목)","types":["RF","불소"],"ok":false}],
+  "최겸준":[{"date":"12/31(목)","types":["Sealant","발치"],"ok":false}],
+  "최영준":[{"date":"12/21(월)","types":["PRR","불소"],"ok":true}],
+  "하승환":[{"date":"12/28(월)","types":["PRR","불소"],"ok":false}],
+  "황상욱":[{"date":"12/28(월)","types":["Sealant"],"ok":false}]
+};
+/* 조: "2026년도(49기) 구강검진" 단체 조사 문서의 조원 명단(사용자가 준 파일). 카드 이름 옆에 회색 배지로 단다. */
+var GROUPS = {
+  "1조":["김지혁","박예찬","배재준","손채은","이원영","조혜령"],
+  "2조":["김태우","김태하","남현서","박재성","우정덕","이민석","이현도","황상욱"],
+  "3조":["박은영","박재진","박준서","유연경","유지원","이서현","하승환","황보윤"],
+  "4조":["경한수","김동민","박규민","변성중","윤강훈","이정범","차준영","최영준"],
+  "5조":["안준형","옥지온","이동훈","이정우","장준범","최태원","황상원","황성훈"],
+  "6조":["김다빈","김소연","김하민","남유진","문성원","심수정","이재은","이홍경"],
+  "7조":["김성준","박조은","박주상","이주원","최겸준","최유로"],
+  "8조":["김민수","김준형","문성혁","윤경인","이민규","이재현"]
+};
+function groupOf(who){
+  for (var g in GROUPS) if (GROUPS[g].indexOf(who) > -1) return g;
+  return "";
+}
+/* 기준(두 조 같음): Sealant 와 RF 를 합쳐 8건이고 그중 Sealant · RF 가 각각 2건 이상, 발치 2건, 불소 2건.
+   다른 조는 그 절반(합쳐 4건, 각각 1건 이상, 발치 1건, 불소 1건)을 채우면 "1학기 완료"로 본다(사용자가 정함). */
 var RULE = {sr:8, srEach:2, ext:2, fluoride:2};
+var HALF = {sr:4, srEach:1, ext:1, fluoride:1};
 var TYPES = ["Sealant","RF","발치","불소"];
 
-var sumfilter = "전체";
+var view = "ours", filters = {ours:"전체", others:"전체"};
+var LIST = {ours:MEMBERS, others:Object.keys(OTHERS).sort(function(a, b){ return a.localeCompare(b, "ko"); })};
 var q = document.getElementById("q");
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function norm(s){return s.replace(/[\s-]/g,"").toLowerCase()}
@@ -444,13 +548,37 @@ function tally(who, status){
 function total(t){ return t.Sealant + t.RF + t["발치"] + t["불소"]; }
 /* 남은 건수. Sealant+RF 는 "합쳐서 8건"과 "각각 2건 이상"을 둘 다 채워야 하므로
    두 조건 중 더 많이 남은 쪽을 센다(예: Sealant 7 · RF 0 이면 1건이 아니라 2건). */
-function left(t){
-  var sr = Math.max(RULE.sr - (t.Sealant + t.RF), Math.max(0, RULE.srEach - t.Sealant) + Math.max(0, RULE.srEach - t.RF));
-  return sr + Math.max(0, RULE.ext - t["발치"]) + Math.max(0, RULE.fluoride - t["불소"]);
+function left(t, rule){
+  var sr = Math.max(rule.sr - (t.Sealant + t.RF), Math.max(0, rule.srEach - t.Sealant) + Math.max(0, rule.srEach - t.RF));
+  return sr + Math.max(0, rule.ext - t["발치"]) + Math.max(0, rule.fluoride - t["불소"]);
 }
-function member(who){
-  var d = tally(who, "완료"), p = tally(who, "리퍼");
-  return {who:who, done:d, plan:p, nDone:total(d), nPlan:total(p), left:left(d)};
+/* 다른 조의 PRR 은 한 건씩 Sealant · RF 중 적은 쪽에 넣는다(같으면 Sealant). "각각 1건 이상"을 먼저 채우고
+   나머지는 고르게 나뉘어 그 사람에게 가장 유리하다(예: PRR 2건뿐이면 Sealant 1 · RF 1). */
+function splitPRR(o){
+  var t = {"Sealant":o.Sealant || 0, "RF":o.RF || 0, "발치":o["발치"] || 0, "불소":o["불소"] || 0};
+  for (var i = 0; i < (o.PRR || 0); i++) t[t.Sealant <= t.RF ? "Sealant" : "RF"]++;
+  return t;
+}
+/* 지금 건수에 예정 건수를 더한다(PRR 은 더한 뒤 splitPRR 로 나눠야 가장 유리하게 나뉜다) */
+function plus(a, b){
+  var o = {};
+  ["Sealant","RF","PRR","발치","불소"].forEach(function(k){ o[k] = (a[k] || 0) + (b[k] || 0); });
+  return o;
+}
+/* 이후 술식 목록(OTHERS_NEXT) → 종류별 건수 */
+function nextCounts(who){
+  var o = {};
+  (OTHERS_NEXT[who] || []).forEach(function(a){ a.types.forEach(function(t){ o[t] = (o[t] || 0) + 1; }); });
+  return o;
+}
+/* state: 기준을 다 채우면 "완료", 다른 조에서 절반을 채우면 "1학기 완료",
+   다른 조에서 배정된 예정 술식까지 하면 절반이 차는 사람은 "1학기 완료 예정", 아니면 "진행 중" */
+function member(who, v){
+  var d = v==="ours" ? tally(who, "완료") : splitPRR(OTHERS[who]);
+  var p = v==="ours" ? tally(who, "리퍼") : {"Sealant":0, "RF":0, "발치":0, "불소":0};
+  var state = left(d, RULE)===0 ? "완료" : v==="others" && left(d, HALF)===0 ? "1학기 완료" : "진행 중";
+  if (state==="진행 중" && v==="others" && OTHERS_NEXT[who] && left(splitPRR(plus(OTHERS[who], nextCounts(who))), HALF)===0) state = "1학기 완료 예정";
+  return {who:who, done:d, plan:p, nDone:total(d), nPlan:total(p), state:state};
 }
 
 /* 막대: 목표 건수만큼 칸을 놓고 완료 칸, 리퍼 칸, 남은 칸 순으로 칠한다. 리퍼가 있고 리퍼까지 끝내도
@@ -481,11 +609,24 @@ function partRow(label, done, plan){
     + "</span>"
     + '<span class="st-num st-part'+(short ? " st-short" : "")+'"><b>'+done+"</b>/"+PART_MAX+"</span>";
 }
+/* 카드 메모: 우리 조는 사용자가 알려 준 MEMOS. 다른 조는 이후 술식의 날짜 · 종류 · 배정 여부(사용자 요청)로,
+   배정이 확정된 것은 누구에게나 적고, "1학기 완료 예정"인 사람은 그 근거인 신청(미확정)도 함께 적는다. */
+function memoLines(m){
+  var next = OTHERS_NEXT[m.who];
+  if (next){
+    var items = m.state==="1학기 완료 예정" ? next : next.filter(function(a){ return a.ok; });
+    if (items.length) return items.map(function(a){ return a.date+" "+a.types.join("+")+" ("+(a.ok ? "배정" : "신청")+")"; });
+  }
+  return MEMOS[m.who] || null;
+}
 function memberCard(m){
-  var d = m.done, p = m.plan, complete = m.left===0;
-  /* 배지는 기준을 다 채운 사람에게만 단다 */
+  var d = m.done, p = m.plan, memo = memoLines(m);
+  /* 배지: 조(기본 회색) 다음에 상태. 다 채운 사람("완료" · "1학기 완료")은 파랑,
+     아직 안 한 예정 술식으로 채울 사람("1학기 완료 예정")은 기본 회색 */
+  var g = groupOf(m.who);
   return '<article class="card"><h3>'+esc(m.who)
-    + (complete ? BADGE_GAP+'<span class="badge done">완료</span>' : "")+"</h3>"
+    + (g ? BADGE_GAP+'<span class="badge">'+esc(g)+"</span>" : "")
+    + (m.state!=="진행 중" ? BADGE_GAP+'<span class="badge'+(m.state==="1학기 완료 예정" ? "" : " done")+'">'+esc(m.state)+"</span>" : "")+"</h3>"
     + '<div class="st-rows">'
     + barRow("Sealant+RF", d.Sealant + d.RF, p.Sealant + p.RF, RULE.sr)
     + partRow("Sealant", d.Sealant, p.Sealant)
@@ -493,30 +634,61 @@ function memberCard(m){
     + barRow("발치", d["발치"], p["발치"], RULE.ext)
     + barRow("불소", d["불소"], p["불소"], RULE.fluoride)
     + "</div>"
-    + (MEMOS[m.who] ? '<div class="memo st-memo">'+MEMOS[m.who].map(function(t){ return '<div class="st-memo-line">'+esc(t).replace(/\([^)]*\)/g, '<span class="st-memo-group">$&</span>')+"</div>"; }).join("")+"</div>" : "")
+    + (memo ? '<div class="memo st-memo">'+memo.map(function(t){ return '<div class="st-memo-line">'+esc(t).replace(/\([^)]*\)/g, '<span class="st-memo-group">$&</span>')+"</div>"; }).join("")+"</div>" : "")
     + "</article>";
 }
 function render(){
-  var all = MEMBERS.map(member);
-  var cats = [["전체", all.length], ["진행 중", all.filter(function(m){ return m.left>0; }).length], ["완료", all.filter(function(m){ return m.left===0; }).length]];
+  var all = LIST[view].map(function(w){ return member(w, view); }), sumfilter = filters[view];
+  /* 칩은 상태마다 하나씩이고 겹치지 않는다(칩 숫자를 더하면 전체) */
+  var states = view==="others" ? ["진행 중", "1학기 완료 예정", "1학기 완료", "완료"] : ["진행 중", "완료"];
+  var cats = [["전체", all.length]].concat(states.map(function(st){ return [st, all.filter(function(m){ return m.state===st; }).length]; }));
   var chips = document.getElementById("sum-chips");
   chips.innerHTML = cats.map(function(c){
     return '<button class="chip" data-sum="'+esc(c[0])+'" aria-pressed="'+(c[0]===sumfilter)+'">'+esc(c[0])+" "+c[1]+"</button>";
   }).join("");
-  Array.prototype.forEach.call(chips.children, function(b){ b.onclick = function(){ sumfilter = b.dataset.sum; render(); }; });
+  Array.prototype.forEach.call(chips.children, function(b){ b.onclick = function(){ filters[view] = b.dataset.sum; render(); }; });
   /* 검색은 이름만 본다(센터 등은 화면에 없어서, 그걸로 찾으면 왜 나왔는지 알 수 없다) */
   var needle = norm(q.value.trim());
   var rows = all.filter(function(m){
-    if(sumfilter==="진행 중" && m.left===0) return false;
-    if(sumfilter==="완료" && m.left>0) return false;
+    if(sumfilter!=="전체" && m.state!==sumfilter) return false;
     return !needle || norm(m.who).indexOf(needle)>-1;
   });
   var nd = 0, np = 0;
   rows.forEach(function(m){ nd += m.nDone; np += m.nPlan; });
-  document.getElementById("sum-count").textContent = rows.length+"명 · 완료 "+nd+"건 · 리퍼 "+np+"건";
+  /* 다른 조에는 리퍼가 없어서 리퍼 건수와 범례의 리퍼를 뺀다 */
+  document.getElementById("sum-count").textContent = rows.length+"명 · 완료 "+nd+"건"+(view==="ours" ? " · 리퍼 "+np+"건" : "");
+  document.getElementById("key-plan").hidden = view!=="ours";
   document.getElementById("sum-empty").hidden = rows.length>0;
   document.getElementById("sum-grid").innerHTML = rows.map(memberCard).join("");
 }
+document.getElementById("tab-ours-count").textContent = LIST.ours.length+"명";
+document.getElementById("tab-others-count").textContent = LIST.others.length+"명";
+var TAB_ORDER = ["ours","others"];
+function setView(v){
+  view = v;
+  TAB_ORDER.forEach(function(t){
+    var tab = document.getElementById("tab-"+t), on = t===v;
+    tab.setAttribute("aria-selected", on);
+    tab.tabIndex = on ? 0 : -1;
+  });
+  document.getElementById("st-view").setAttribute("aria-labelledby", "tab-"+v);
+  render();
+}
+TAB_ORDER.forEach(function(t){ document.getElementById("tab-"+t).onclick = function(){ setView(t); }; });
+/* 탭 키보드: 선택된 탭만 Tab 순서에 들어가고, 좌우 화살표로 옆 탭을 고른다(끝에서 돌아간다).
+   Home/End 는 처음·끝 탭(아동센터 페이지와 같은 동작). */
+document.querySelector(".tabs").addEventListener("keydown", function(ev){
+  var i = TAB_ORDER.indexOf((document.activeElement.id||"").replace("tab-","")), n = TAB_ORDER.length, next = -1;
+  if(i<0) return;
+  if(ev.key==="ArrowRight") next = (i+1)%n;
+  else if(ev.key==="ArrowLeft") next = (i-1+n)%n;
+  else if(ev.key==="Home") next = 0;
+  else if(ev.key==="End") next = n-1;
+  if(next<0) return;
+  ev.preventDefault();
+  setView(TAB_ORDER[next]);
+  document.getElementById("tab-"+TAB_ORDER[next]).focus();
+});
 q.addEventListener("input", render);
 render();
 
