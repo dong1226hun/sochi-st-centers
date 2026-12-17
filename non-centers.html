@@ -124,7 +124,9 @@ button,input{min-height:44px;font:inherit}
 .title-row{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 0}
 .page-title{min-width:0;margin:0;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
 @media(max-width:640px){.page-title{font-size:20px}}
-.toolbar{position:sticky;top:0;z-index:5;margin-bottom:4px;padding:16px 0 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+/* 고정 바는 글자 폭만 바탕을 칠해서, 밑으로 지나가는 카드의 그림자가 좌우 여백(18px)에 세로 선처럼 비쳤다.
+   바탕색 그림자로 좌우 32px 를 더 덮는다(자리는 그대로, 밑줄은 글자 폭 그대로) */
+.toolbar{position:sticky;top:0;z-index:5;margin-bottom:4px;padding:16px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:-32px 0 0 var(--bg),32px 0 0 var(--bg)}
 /* 제목 = 페이지 이동 메뉴. 제목을 누르면 세 페이지(아동센터 · 비센터 · ST 현황) 목록이 뜬다.
    누르는 높이는 44px 이지만 위아래 -5px 여백으로 제목 줄 높이(전환 버튼 34px)는 그대로다. */
 .nav{position:relative;min-width:0}
