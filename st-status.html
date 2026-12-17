@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>소치ST 현황</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ==================================================================
+   [공통 시작] 공통 스타일 — child-centers.html · non-centers.html · st-status.html 에 똑같이 들어 있다.
+   여기부터 이 블록의 끝 표시까지는 세 파일이 글자 하나까지 같아야 하므로,
+   고칠 때는 반드시 세 파일을 함께 고친다.
+   어떤 요소에 어떤 스타일을 쓰는지는 CLAUDE.md 에 정리돼 있다.
+   ================================================================== */
+
+/* ---------- 1. 색 · 그림자 ----------
+   이름 규칙: --x 는 진한 바탕색, --on-x 는 그 위의 글자색,
+   --x-soft 는 옅은 바탕색, --x-ink 는 옅은 바탕 위의 글자색,
+   --x-mid 는 진한 바탕과 옅은 바탕 사이(ST 현황 막대의 리퍼 칸). */
+:root{
+  color-scheme:light dark;
+  /* 바탕 · 글자 · 선. --surface-raised 는 다른 면 위에 떠 있는 면(제목 메뉴), -hover 는 그 안의 항목에 마우스를 올렸을 때 */
+  --bg:#f6f6f8; --surface:#fff; --surface-raised:#fff; --surface-raised-hover:#efeff2; --ink:#23242a; --muted:#63646e;
+  --line:#e5e5ea; --line-strong:#c9c9d2; --chip:#efeff2;
+  /* 필터 칩 */
+  --chip-bg:#fff; --chip-bg-hover:#f0f0f3; --chip-ink:#3f4048;
+  --chip-on-bg:#d9d9e0; --chip-on-ink:#23242a;
+  /* 그림자: 테두리 대신 이 그림자로 바탕과 구분한다 */
+  --card-shadow:0 1px 3px rgba(35,36,42,.06),0 8px 20px rgba(35,36,42,.05);
+  --card-shadow-hover:0 2px 4px rgba(35,36,42,.08),0 10px 24px rgba(35,36,42,.07);
+  /* 떠 있는 메뉴는 카드 위에 겹치므로 그림자를 조금 더 진하게 */
+  --menu-shadow:0 2px 6px rgba(35,36,42,.08),0 12px 32px rgba(35,36,42,.16);
+  /* 강조색(파랑): 선택된 탭 밑줄, 전화 버튼, 초점 표시, ST 현황 막대 */
+  --accent:#2760d8; --on-accent:#fff; --accent-mid:#98b3ea; --accent-soft:#e4eaf6; --accent-ink:#183d8b;
+  --focus:var(--accent-ink);
+  /* 분류색: 배정=파랑, 방문=초록, 보류=노랑, 공식미확인=진노랑, 제외·불가능=빨강, 비센터=보라, 그 외=회색 */
+  --assign-soft:#e4eaf6; --assign-ink:#2760d8;
+  --visit:#208646; --on-visit:#fff; --visit-soft:#e6f4eb; --visit-ink:#1b7e3f;
+  --amber-soft:#f4f0e1; --amber-ink:#7d6317;
+  --unv-soft:#fdf0c2; --unv-ink:#8a6100;
+  --ban:#c72424; --on-ban:#fff; --ban-soft:#f6e4e4;
+  --non:#7345c4;
+  --gray-badge:#e9e9ec; --gray-badge-ink:#6e6e73;
+}
+/* 다크 모드. 강조 파랑(--accent)은 라이트와 같은 값이다.
+   배지는 라이트의 옅은 바탕을 그대로 쓰면 이름 옆에서 하얗게 떠 보여서,
+   어두운 바탕 + 밝은 글자로 뒤집는다.
+   그림자는 투명: 거의 검은 배경에서는 보이지 않고, 카드와 배경의 밝기 차이만으로 구분된다. */
+@media(prefers-color-scheme:dark){
+:root{
+  --bg:#0a0a0a; --surface:#1e1e1e; --surface-raised:#2c2c2e; --surface-raised-hover:#3a3a3c; --ink:#f2f2f2; --muted:#a8a8a8;
+  --line:#383838; --line-strong:#555555; --chip:#2b2b2b;
+  --chip-bg:#1e1e1e; --chip-bg-hover:#282828; --chip-ink:#d8d8d8;
+  --chip-on-bg:#3d3d3d; --chip-on-ink:#f2f2f2;
+  --card-shadow:0 0 0 rgba(0,0,0,0);
+  --card-shadow-hover:0 0 0 rgba(0,0,0,0);
+  --menu-shadow:0 0 0 rgba(0,0,0,0);
+  /* 리퍼 칸: 어두운 남색(#244893)은 완료 파랑과 구분이 안 됐고, 라이트의 하늘색(#98b3ea)은 너무 튀었고,
+     채도를 낮춘 #5f7cba 는 칙칙했다. 채도는 살리고 밝기만 하늘색보다 낮춘 파랑 */
+  --accent-mid:#6c93ea; --accent-soft:#22304f; --accent-ink:#a6bbe8;
+  /* 초점 테두리는 어두운 배경 위에 바로 놓이므로 남색 대신 밝은 파랑을 쓴다 */
+  --focus:var(--accent);
+  --assign-soft:#22304f; --assign-ink:#a6bbe8;
+  --visit:#45c473; --on-visit:#0f2417; --visit-soft:#1d3a27; --visit-ink:#a6e8be;
+  --amber-soft:#3d3319; --amber-ink:#e8d8a6;
+  --unv-soft:#4a3a12; --unv-ink:#f2d98c;
+  --ban:#de6d6d; --on-ban:#2c1212; --ban-soft:#3d1e1e;
+  --non:#ae94db;
+  --gray-badge:#26262a; --gray-badge-ink:#a1a1a6;
+}
+}
+
+/* ---------- 2. 기본 ---------- */
+/* ::before/::after 는 * 에 걸리지 않아서 따로 적는다(타임라인 점 크기가 여기에 달려 있다) */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+/* 누를 수 있는 것은 최소 44px 높이 */
+button,input{min-height:44px;font:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- 3. 연속 곡률 모서리 ----------
+   iOS 처럼 직선에서 곡선으로 부드럽게 이어지는 모서리. 요소마다 --corner 로 크기를 정한다:
+   카드 24 · 타임라인 카드 20 · 제외 행 18 · 검색창과 제목 메뉴 16 · 버튼과 메모 14 · 전환 버튼과 노트, 메뉴 항목 12.
+   그리는 방법은 두 가지.
+   (가) corner-shape 를 아는 브라우저는 CSS 만으로 그린다.
+   (나) 그 외(사파리 등)는 맨 아래 스크립트가 요소 크기에 맞춰 clip-path 를 계산해
+        --clip / --clip-in 에 넣고 .smooth 클래스를 붙인다. 이때 바탕은 요소 자체가 아니라
+        두 겹의 층이 그린다: ::before 가 테두리색(--edge) 실루엣, 그 위 ::after 가
+        테두리 두께(--edge-w)만큼 안쪽에서 채움색(--fill). 그래서 테두리 두께가 모서리에서도 고르다.
+   색을 바꿀 때는 background/border 가 아니라 --fill 과 --edge 를 바꾼다.
+   테두리가 없는 요소는 --edge 를 채움색과 같게 둔다(기본값).
+   새 요소를 넣으려면 아래 목록과 스크립트의 SEL 에 함께 추가한다.
+   이 묶음은 각 요소의 규칙보다 앞에 있어야 한다(뒤의 규칙이 --edge 등을 덮어쓸 수 있도록). */
+.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note,.nav-menu,.nav-item{border-radius:calc(var(--corner)*.8)}
+@supports (corner-shape:superellipse(1.7)){
+.search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note,.nav-menu,.nav-item{border-radius:var(--corner);corner-shape:superellipse(1.7)}
+}
+/* 바탕이 있는 요소: 흰 바탕, 테두리 없음(= 테두리색이 채움색과 같음) */
+.search-wrap,.card,.btn,.exrow,.upd-card,.visit-card,.nav-menu,.nav-item{--fill:var(--surface);--edge:var(--surface);--edge-w:1px;border:var(--edge-w) solid var(--edge);background:var(--fill)}
+/* 목록 항목은 그림자로 바탕과 구분한다 */
+.card,.exrow,.upd-card,.visit-card{box-shadow:var(--card-shadow);transition:box-shadow .15s}
+/* (나) 방식 */
+.smooth{position:relative;z-index:0;border-width:0!important}
+.memo.smooth,.visit-note.smooth,.upd-note.smooth{border-radius:0!important;clip-path:var(--clip)}
+.search-wrap.smooth,.card.smooth,.btn.smooth,.exrow.smooth,.upd-card.smooth,.visit-card.smooth,.nav-menu.smooth,.nav-item.smooth{background:transparent!important}
+.search-wrap.smooth::before,.card.smooth::before,.btn.smooth::before,.exrow.smooth::before,.upd-card.smooth::before,.visit-card.smooth::before,.nav-menu.smooth::before,.nav-item.smooth::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--edge);clip-path:var(--clip);pointer-events:none;transition:background .15s}
+.search-wrap.smooth::after,.card.smooth::after,.btn.smooth::after,.exrow.smooth::after,.upd-card.smooth::after,.visit-card.smooth::after,.nav-menu.smooth::after,.nav-item.smooth::after{content:"";position:absolute;inset:var(--edge-w);z-index:-1;background:var(--fill);clip-path:var(--clip-in);pointer-events:none;transition:background .15s}
+
+/* ---------- 4. 페이지 틀: 제목 줄 · 상단 고정 바 ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:18px 18px 56px}
+/* 제목 줄은 고정 바(z-index 5)보다 한 층 위. 고정 바가 배경색을 칠해서
+   그러지 않으면 전환 버튼 그림자의 아래쪽이 잘린다. */
+.title-row{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 0}
+.page-title{min-width:0;margin:0;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+@media(max-width:640px){.page-title{font-size:20px}}
+.toolbar{position:sticky;top:0;z-index:5;margin-bottom:4px;padding:16px 0 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+/* 제목 = 페이지 이동 메뉴. 제목을 누르면 세 페이지(아동센터 · 비센터 · ST 현황) 목록이 뜬다.
+   누르는 높이는 44px 이지만 위아래 -5px 여백으로 제목 줄 높이(전환 버튼 34px)는 그대로다. */
+.nav{position:relative;min-width:0}
+.title-btn{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin:-5px 0;padding:0;border:none;background:transparent;color:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.title-btn svg{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .15s,color .15s}
+.title-btn:hover svg{color:var(--ink)}
+.title-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+/* 떠 있는 목록: 흰 면 + 그림자. 다크에서는 그림자 대신 한 단계 밝은 면(--surface-raised)으로 카드와 구분한다. */
+.nav-menu{--corner:16px;--fill:var(--surface-raised);--edge:var(--surface-raised);position:absolute;top:calc(100% + 8px);left:-8px;z-index:1;display:flex;flex-direction:column;gap:2px;width:max-content;min-width:200px;padding:6px;box-shadow:var(--menu-shadow);transform-origin:top left;animation:nav-in .14s ease-out}
+@keyframes nav-in{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.nav-item{--corner:12px;--fill:transparent;--edge:transparent;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:0 12px;color:var(--ink);font-size:15px;font-weight:500;letter-spacing:-.01em;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.nav-item:hover{--fill:var(--surface-raised-hover);--edge:var(--surface-raised-hover)}
+.nav-item[aria-current="page"]{font-weight:700}
+.nav-item svg{flex:none;width:16px;height:16px}
+
+/* ---------- 5. 상단 탭 ----------
+   상자·바탕·그림자 없이 글자만. 선택된 탭만 굵은 글씨 + 파란 밑줄로 표시한다
+   (분류색과 상관없이 밑줄은 항상 --accent). 개수는 이름 아래 작게.
+   탭 수만큼 같은 폭으로 나눈다(센터 페이지 6개, ST 현황 3개). */
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tab{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+  min-height:54px;padding:8px 0 10px;border:none;border-radius:0;background:transparent;
+  color:var(--muted);font-size:clamp(12.5px,3.75vw,15px);font-weight:500;line-height:1.25;letter-spacing:-.02em;
+  cursor:pointer;transition:color .15s;-webkit-tap-highlight-color:transparent
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:700}
+/* 밑줄 */
+.tab::before{content:"";position:absolute;left:10px;right:10px;bottom:-1px;z-index:1;height:3px;border-radius:999px;background:var(--accent);opacity:0;transform:scaleX(.55);transition:opacity .15s,transform .15s;pointer-events:none}
+.tab[aria-selected="true"]::before{opacity:1;transform:scaleX(1)}
+/* 탭 이름은 짧은 쪽(.tab-short)만 보인다. 긴 이름(.tab-full)은 마크업에만 남아 있다. */
+.tab-full{display:none}
+.tab-short{display:block;white-space:nowrap}
+.tab-count{display:block;color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 넓은 화면: 글자를 조금 키우고, 밑줄은 칸 전체가 아니라 고정 폭(88px)으로 */
+@media(min-width:641px){
+.tab{min-height:58px;padding:9px 0 11px;font-size:16.5px}
+.tab-count{font-size:12.5px}
+.tab::before{left:max(10px,calc(50% - 44px));right:max(10px,calc(50% - 44px))}
+}
+
+/* ---------- 6. 검색창 ----------
+   입력칸(.search)은 투명하고, 스크립트가 감싸는 .search-wrap 이 흰 바탕과 그림자를 그린다.
+   테두리 없음. 초점이 들어오면 옅은 파란 고리. */
+.search-wrap{--corner:16px;width:100%;box-shadow:var(--card-shadow)}
+.search-wrap:focus-within{box-shadow:0 0 0 3px var(--accent-soft),var(--card-shadow)}
+.search{width:100%;padding:12px 16px;border:none;background:transparent;color:var(--ink);font-size:16px}
+.search::placeholder{color:var(--muted)}
+.search:focus,.search:focus-visible{outline:none}
+
+/* ---------- 7. 필터 칩 ----------
+   알약 모양. 평소엔 흰 바탕 + 그림자, 선택되면 회색 바탕 + 굵은 글씨(검정 채움은 쓰지 않는다). */
+.chips,.hold-summary,.upd-summary,.visit-summary{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.upd-summary,.visit-summary{align-items:center}
+/* 월 칩과 정렬 칩 사이의 세로 구분선 */
+.upd-summary .sep,.visit-summary .sep{width:1px;height:22px;margin:0 2px;background:var(--line)}
+.chip{max-width:100%;padding:8px 15px;border:none;border-radius:999px;background:var(--chip-bg);box-shadow:var(--card-shadow);color:var(--chip-ink);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.chip:hover{background:var(--chip-bg-hover)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-ink);font-weight:700}
+.chip[aria-pressed="true"]:hover{background:var(--chip-on-bg)}
+
+/* ---------- 8. 목록 · 카드 ---------- */
+.count{margin:14px 2px 10px;color:var(--muted);font-size:14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+@media(max-width:560px){.grid,.exlist{grid-template-columns:1fr}}
+.empty{padding:48px 16px;color:var(--muted);line-height:1.7;text-align:center}
+/* 센터 카드(후보 · 배정 · 보류). 테두리도 분류색 띠도 없다: 분류는 이름 옆 배지로만 알린다. */
+.card{--corner:24px;display:flex;flex-direction:column;gap:8px;padding:18px}
+.card:hover{box-shadow:var(--card-shadow-hover)}
+.card h3{margin:0;font-size:16.5px;line-height:1.35;letter-spacing:-.01em}
+.addr{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+/* 카드 안 메모 상자 */
+.memo{--corner:14px;padding:9px 12px;background:var(--chip);font-size:13.5px;line-height:1.55}
+/* 버튼 줄은 카드 맨 아래에 붙는다 */
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+
+/* ---------- 9. 버튼 ----------
+   기본 버튼은 흰 바탕 + 가는 테두리. 전화 버튼(.call)은 파랑 채움.
+   .disabled 는 번호·주소가 없을 때의 눌리지 않는 자리 표시. */
+.btn{--corner:14px;--edge:var(--line);flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 8px;color:var(--ink);font-size:13.5px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.btn:not(.call):hover{--fill:var(--chip);--edge:var(--line-strong)}
+.btn.call{--fill:var(--accent);--edge:var(--accent);gap:6px;color:var(--on-accent)}
+.btn.call svg{display:block;flex:none;width:16px;height:16px;fill:currentColor}
+.btn.disabled{opacity:.45;pointer-events:none}
+/* 제목 옆 페이지 전환 버튼(아동센터 <-> 비센터). 검색창과 같은 모습
+   (테두리 없음 + 그림자)을 제목 크기에 맞춰 줄였다: 높이 34px, 모서리 12px.
+   최소 너비는 긴 쪽 글자 "아동센터" 기준(4글자 + 좌우 여백 24px + 아이콘 14px + 간격 5px)이라
+   두 페이지의 버튼 크기가 같다. */
+.btn.switch-btn{--corner:12px;--edge:var(--surface);flex:none;gap:5px;min-width:calc(4em + 43px);min-height:34px;padding:0 12px;box-shadow:var(--card-shadow);font-weight:600;white-space:nowrap;transition:box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.btn.switch-btn:hover{--fill:var(--surface);--edge:var(--surface);box-shadow:var(--card-shadow-hover)}
+.btn.switch-btn svg{flex:none;width:14px;height:14px}
+
+/* ---------- 10. 배지 ----------
+   이름 옆의 작은 알약. 바탕/글자색 조합으로 분류를 알린다. */
+/* 이름과 배지 사이 간격은 여백이 아니라 빈칸 글자(.badge-gap)로 만든다.
+   빈칸은 줄이 바뀌면 사라지므로, 배지가 다음 줄로 넘어가도 이름의 왼쪽 끝에 맞춰진다.
+   굵은 Noto Sans KR 의 빈칸 너비는 글자 크기의 0.28배쯤이라 24px 로 두면 약 6.7px 가 되고,
+   line-height:0 이라 줄 높이는 늘지 않는다.
+   배지에 margin-left 를 주지 말고, 스크립트에서 배지 앞에 BADGE_GAP 을 붙인다. */
+.badge-gap{font-size:24px;line-height:0;letter-spacing:0}
+.badge,.src,.upd-detail,.visit-detail{padding:4px 8px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap}
+.badge,.upd-detail,.visit-detail{display:inline-block;vertical-align:2px}
+/* 카드 이름 옆 배지: 기본 회색 */
+.badge{background:var(--gray-badge);color:var(--gray-badge-ink)}
+.badge.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.badge.hold{background:var(--amber-soft);color:var(--amber-ink)}
+.badge.ban{background:var(--ban);color:var(--on-ban)}
+.badge.unverified{background:var(--unv-soft);color:var(--unv-ink)}
+/* 제외 목록 행의 사유 배지: 사유가 무엇이든 옅은 빨강 바탕 + 빨강 글자. 배정센터만 파랑. */
+.src{background:var(--ban-soft);color:var(--ban)}
+.src.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.src.unverified{background:var(--unv-soft);color:var(--unv-ink)}
+/* 방문 기록 배지: 초록 */
+.visit-detail{background:var(--visit-soft);color:var(--visit-ink)}
+/* 업데이트 결과 배지: 다른 탭의 분류색을 그대로 따른다. 해당 분류가 없는 결과
+   (전화 안 받음 등)는 기본 파랑. */
+.upd-detail{background:var(--accent-soft);color:var(--accent-ink)}
+.upd-detail.ban{background:var(--ban-soft);color:var(--ban)}
+.upd-detail.hold{background:var(--amber-soft);color:var(--amber-ink)}
+.upd-detail.visit{background:var(--visit-soft);color:var(--visit-ink)}
+.upd-detail.g5{background:var(--assign-soft);color:var(--assign-ink)}
+.upd-detail.non{background:var(--chip);color:var(--non)}
+/* 결과 배지 사이의 가운뎃점 */
+.upd-sep{color:var(--muted);font-weight:700}
+
+/* ---------- 11. 제외 목록 행 ---------- */
+.exrow{--corner:18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:13px 16px}
+.exrow b{font-size:16.5px}
+.exrow .note{color:var(--muted);font-size:13.5px;line-height:1.5}
+.exmeta{flex-basis:100%;color:var(--muted);font-size:13.5px;line-height:1.55;word-break:keep-all}
+/* 확인 필요 메모("전화 확인 필요", 번호가 겹치는 센터 등): 전화하기 전에 눈에 띄도록
+   보류 배지의 노랑 글자색으로. 카드와 제외 행 양쪽에서 쓰며, .exmeta 보다 뒤에 있어야 한다. */
+.flag{margin:0;color:var(--amber-ink);font-size:13.5px;line-height:1.5;word-break:keep-all}
+
+/* ---------- 12. 타임라인(방문 · 업데이트 탭) ----------
+   왼쪽 날짜 칸 | 세로선과 점 | 오른쪽 카드. 날짜는 그날의 첫 카드 옆에만 적는다. */
+.updlog,.visitlog{position:relative;display:flex;flex-direction:column}
+.updlog::before,.visitlog::before{content:"";position:absolute;left:69px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.upd-row,.visit-row{position:relative;display:grid;grid-template-columns:56px 1fr;gap:0 32px;padding:0 0 12px}
+.upd-when,.visit-when{padding-top:14px;text-align:right;white-space:nowrap}
+.upd-when b,.visit-when b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.visit-when span{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+/* 점: 세로선의 가운데(70px)에 점의 가운데를 맞춘다. 업데이트는 회색, 방문은 초록. */
+.upd-row::after,.visit-row::after{content:"";position:absolute;left:70px;top:20px;width:12px;height:12px;transform:translateX(-50%);border:2.5px solid var(--bg);border-radius:50%;background:var(--muted)}
+.visit-row::after{background:var(--visit-ink)}
+.visit-month{position:relative;margin:4px 0 12px 88px;font-size:15px;font-weight:900}
+@media(max-width:560px){
+.updlog::before,.visitlog::before{left:61px}
+.upd-row,.visit-row{grid-template-columns:48px 1fr;gap:0 28px}
+.upd-row::after,.visit-row::after{left:62px}
+.visit-month{margin-left:78px}
+}
+.upd-card,.visit-card{--corner:20px;min-width:0;padding:14px 16px}
+.upd-card h3,.visit-card h3{margin:0;font-size:16.5px;line-height:1.4;word-break:keep-all}
+.visit-meta{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55;word-break:keep-all}
+.visit-note,.upd-note{--corner:12px;margin:8px 0 0;padding:7px 10px;background:var(--chip);font-size:13.5px;line-height:1.55}
+/* 방문 카드의 버튼: 내용 폭만큼만, 조금 낮게. 전화 버튼은 초록. */
+.visit-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.visit-actions .btn{flex:0 1 auto;min-height:40px;padding:8px 14px}
+.visit-actions .btn.call{--fill:var(--visit);--edge:var(--visit);color:var(--on-visit)}
+
+/* ---------- 13. 토스트(주소 복사 알림) ---------- */
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;max-width:calc(100vw - 32px);padding:11px 20px;border-radius:999px;background:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);color:var(--bg);font-weight:700;text-align:center;opacity:0;transform:translateX(-50%);transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* ---------- 14. 움직임 줄이기 설정 ---------- */
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{transition:none!important;animation:none!important}
+}
+/* ===== [공통 끝] ===== */
+
+/* ==================================================================
+   이 페이지(ST 현황) 전용
+   ================================================================== */
+/* 막대 범례 줄 */
+.st-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:-4px 2px 14px;color:var(--muted);font-size:13px;line-height:1.5}
+.st-key{display:inline-flex;align-items:center;gap:6px}
+.st-key::before{content:"";width:16px;height:8px;border-radius:999px;background:var(--line)}
+.st-key.done::before{background:var(--accent)}
+.st-key.plan::before{background:var(--accent-mid)}
+/* 사람 카드: 이름표 | 막대 | 완료/목표. 한 격자에 넣어서 줄마다 칸이 맞는다.
+   줄 사이는 14px(12 는 붙어 보였고 18 은 너무 벌어졌다). 칸 사이는 18px 로 띄워 이름 · 막대 · 숫자가
+   서로 붙어 보이지 않게 한다. */
+.st-rows{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 18px;margin:6px 0}
+.st-label{font-size:13.5px;font-weight:600;white-space:nowrap}
+/* 칸 막대: 1건 = 1칸. 양 끝만 둥근 알약 막대 안을 1px 틈으로 나눈다(틈으로는 카드 면이 보인다. 2px 는 너무 굵었다).
+   완료(강조 파랑) 다음에 리퍼(중간 파랑 --accent-mid), 남은 칸은 연한 회색 --line
+   (--chip 은 흰 카드와 바탕 위에서 거의 안 보였다). 목표를 넘는 몫은 칸으로 그리지 않고 숫자로만 보인다. */
+.st-meter{position:relative;display:block}
+.st-bar{display:flex;gap:1px;height:8px;overflow:hidden;border-radius:999px}
+.st-bar span{flex:1;background:var(--line)}
+.st-bar .d{background:var(--accent)}
+.st-bar .p{background:var(--accent-mid)}
+/* 리퍼 칸 끝 바로 밑에 리퍼까지 끝냈을 때의 건수. 자리를 차지하지 않고(absolute) 줄 사이 간격에 걸친다. */
+.st-at{position:absolute;top:calc(100% + 3px);left:var(--at);transform:translateX(-50%);color:var(--muted);font-size:11px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.st-num{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.st-num b{color:var(--ink);font-size:15px}
+/* Sealant · RF 각각: 합계 줄 바로 아래 두 줄. 한쪽이 가질 수 있는 최대(8 - 다른 쪽 최소 2 = 6건)를
+   막대 끝으로 본다. 하위 막대로 읽히도록 이름과 막대를 첫 칸이 아니라 합계 막대가 시작하는 둘째 칸에
+   조금 더 들여 놓는다(잇는 선은 막대에 매달린 것처럼 보여서 뺐다). 막대는 더 얇게, 숫자는 회색.
+   합계와 한 묶음으로 보이도록 줄 사이보다 좁게(10px) 4px 당긴다. 최소 2건이 안 되면 숫자를 노랑(.flag 와 같은 주의 색)으로. */
+.st-part{margin-top:-4px}
+.st-sub{grid-column:2;display:flex;align-items:center;gap:12px;padding-left:12px}
+.st-sub-name{flex:none;width:3.9em;color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}
+.st-sub .st-meter{flex:1;min-width:0}
+.st-sub .st-bar{height:4px}
+.st-num.st-part{font-size:12px}
+.st-num.st-part b{color:var(--muted);font-size:13px}
+.st-num.st-short,.st-num.st-short b{color:var(--amber-ink)}
+/* 기준을 다 채운 사람의 배지: 막대와 같은 파랑 계열(옅은 바탕 + 진한 글자) */
+.badge.done{background:var(--accent-soft);color:var(--accent-ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="title-row">
+<div class="nav">
+<h1 class="page-title"><button class="title-btn" id="nav-btn" type="button" aria-expanded="false" aria-controls="nav-menu">소치ST 현황<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></h1>
+<div class="nav-menu" id="nav-menu" hidden>
+<a class="nav-item" href="child-centers.html">아동센터 찾기</a>
+<a class="nav-item" href="non-centers.html">비센터 찾기</a>
+<a class="nav-item" href="st-status.html" aria-current="page">ST 현황<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></a>
+</div>
+</div>
+</div>
+<div class="toolbar">
+<input class="search" id="q" type="search" placeholder="이름 검색" aria-label="이름 검색">
+</div>
+
+<p class="count" id="sum-count"></p>
+<div class="chips" id="sum-chips" role="group" aria-label="진행 상태별 보기"></div>
+<p class="st-legend"><span class="st-key done">완료</span><span class="st-key plan">리퍼</span><span class="st-key">남음</span></p>
+<div class="grid" id="sum-grid"></div>
+<div class="empty" id="sum-empty" hidden>없어요</div>
+</div>
+
+<script>
+/* ---------- ST 현황 데이터 ----------
+   MEMBERS: 보여 줄 순서대로 8명.
+   CASES: 한 줄이 한 번의 치료 기록. 같은 날 같은 사람이 같은 곳에서 같은 치료를
+   여러 건 했으면 n 에 건수를 적는다(없으면 1건).
+     who     MEMBERS 중 한 명
+     type    "Sealant" · "RF" · "발치" · "불소"
+     status  "리퍼"(받아 둔 케이스, 아직 치료 전) 또는 "완료"(실제로 함). 리퍼 케이스를 치료하면 "완료"로 바꾸고, 취소되면 줄을 지운다.
+   아래는 화면에 나오지 않는 기록용이라 모르면 뺀다.
+     date    "2026-12-18" 형식
+     center  치료한 곳
+     note    메모. PRR(예방적 레진 수복)은 Sealant 나 RF 로 나눠 넣고 "PRR" 이라고 적는다.
+   공개 페이지라 아이 이름 등 알아볼 수 있는 정보는 적지 않는다. */
+var MEMBERS = ["안준형","옥지온","이동훈","이정우","장준범","최태원","황상원","황성훈"];
+var CASES = [
+  {"who":"안준형","type":"Sealant","status":"완료","note":"PRR"},
+  {"who":"안준형","type":"RF","status":"완료","note":"PRR"},
+  {"who":"옥지온","type":"RF","n":2,"status":"리퍼"},
+  {"who":"옥지온","type":"발치","status":"리퍼"},
+  {"who":"이동훈","type":"Sealant","status":"완료","note":"PRR"},
+  {"who":"이동훈","type":"RF","status":"완료","note":"PRR"},
+  {"who":"이정우","type":"RF","n":2,"status":"완료"},
+  {"who":"이정우","type":"불소","status":"완료"},
+  {"who":"장준범","type":"Sealant","status":"완료","note":"PRR"},
+  {"who":"장준범","type":"RF","status":"완료","note":"PRR"},
+  {"who":"장준범","type":"발치","status":"완료"},
+  {"who":"장준범","type":"불소","status":"리퍼"},
+  {"who":"최태원","type":"Sealant","n":2,"status":"리퍼","note":"PRR"},
+  {"who":"최태원","type":"RF","n":2,"status":"리퍼"},
+  {"who":"최태원","type":"불소","status":"리퍼"},
+  {"who":"황상원","type":"발치","status":"완료"},
+  {"who":"황성훈","type":"RF","status":"완료"},
+  {"who":"황성훈","type":"불소","status":"완료"}
+];
+/* 기준: Sealant 와 RF 를 합쳐 8건이고 그중 Sealant · RF 가 각각 2건 이상, 발치 2건, 불소 2건. */
+var RULE = {sr:8, srEach:2, ext:2, fluoride:2};
+var TYPES = ["Sealant","RF","발치","불소"];
+
+var sumfilter = "전체";
+var q = document.getElementById("q");
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return s.replace(/[\s-]/g,"").toLowerCase()}
+
+/* 이름과 배지 사이 간격. 여백이 아니라 빈칸 글자라서, 배지가 다음 줄로
+   넘어가면 사라지고 배지는 이름의 왼쪽 끝에 맞춰진다(스타일의 .badge-gap). */
+var BADGE_GAP = '<span class="badge-gap"> </span>';
+
+/* ---------- 사람별 집계 ---------- */
+function cnt(c){ return c.n || 1; }
+function tally(who, status){
+  var t = {"Sealant":0, "RF":0, "발치":0, "불소":0};
+  CASES.forEach(function(c){ if(c.who===who && c.status===status && c.type in t) t[c.type] += cnt(c); });
+  return t;
+}
+function total(t){ return t.Sealant + t.RF + t["발치"] + t["불소"]; }
+/* 남은 건수. Sealant+RF 는 "합쳐서 8건"과 "각각 2건 이상"을 둘 다 채워야 하므로
+   두 조건 중 더 많이 남은 쪽을 센다(예: Sealant 7 · RF 0 이면 1건이 아니라 2건). */
+function left(t){
+  var sr = Math.max(RULE.sr - (t.Sealant + t.RF), Math.max(0, RULE.srEach - t.Sealant) + Math.max(0, RULE.srEach - t.RF));
+  return sr + Math.max(0, RULE.ext - t["발치"]) + Math.max(0, RULE.fluoride - t["불소"]);
+}
+function member(who){
+  var d = tally(who, "완료"), p = tally(who, "리퍼");
+  return {who:who, done:d, plan:p, nDone:total(d), nPlan:total(p), left:left(d)};
+}
+
+/* 막대: 목표 건수만큼 칸을 놓고 완료 칸, 리퍼 칸, 남은 칸 순으로 칠한다. 리퍼가 있고 리퍼까지 끝내도
+   남는 칸이 있으면 리퍼 칸 끝 밑에 그때의 건수를 단다(꽉 차면 막대만 봐도 알 수 있어서 달지 않는다).
+   목표를 넘는 몫은 칸이 없어 숫자로만 보인다. */
+function pct(n, goal){ return Math.round(n / goal * 1000) / 10 + "%"; }
+function meter(label, done, plan, goal, goalWord){
+  var d = Math.min(done, goal), p = Math.min(plan, goal - d), at = done + plan, cells = "";
+  for (var i = 0; i < goal; i++) cells += i < d ? '<span class="d"></span>' : i < d + p ? '<span class="p"></span>' : "<span></span>";
+  return '<span class="st-meter" role="img" aria-label="'+esc(label)+" 완료 "+done+"건, 리퍼 "+plan+"건"+(plan ? ", 리퍼까지 하면 "+at+"건" : "")+", "+goalWord+" "+goal+'건"'
+    + ' style="--at:'+pct(at, goal)+'">'
+    + '<span class="st-bar">'+cells+"</span>"
+    + (plan && at < goal ? '<span class="st-at">'+at+"</span>" : "")
+    + "</span>";
+}
+function barRow(label, done, plan, goal){
+  return '<span class="st-label">'+esc(label)+"</span>"
+    + meter(label, done, plan, goal, "목표")
+    + '<span class="st-num"><b>'+done+"</b>/"+goal+"</span>";
+}
+/* Sealant · RF 한 줄: (첫 칸 비움) | 이름 · 얇은 막대 | 완료/6.
+   막대 끝은 한쪽이 가질 수 있는 최대(합계 8 - 다른 쪽 최소 2 = 6건). 최소 2건이 안 되면 숫자가 노랑. */
+var PART_MAX = RULE.sr - RULE.srEach;
+function partRow(label, done, plan){
+  var short = done < RULE.srEach;
+  return '<span class="st-sub st-part"><span class="st-sub-name">'+esc(label)+"</span>"
+    + meter(label, done, plan, PART_MAX, "최대")
+    + "</span>"
+    + '<span class="st-num st-part'+(short ? " st-short" : "")+'"><b>'+done+"</b>/"+PART_MAX+"</span>";
+}
+function memberCard(m){
+  var d = m.done, p = m.plan, complete = m.left===0;
+  /* 배지는 기준을 다 채운 사람에게만 단다 */
+  return '<article class="card"><h3>'+esc(m.who)
+    + (complete ? BADGE_GAP+'<span class="badge done">완료</span>' : "")+"</h3>"
+    + '<div class="st-rows">'
+    + barRow("Sealant+RF", d.Sealant + d.RF, p.Sealant + p.RF, RULE.sr)
+    + partRow("Sealant", d.Sealant, p.Sealant)
+    + partRow("RF", d.RF, p.RF)
+    + barRow("발치", d["발치"], p["발치"], RULE.ext)
+    + barRow("불소", d["불소"], p["불소"], RULE.fluoride)
+    + "</div>"
+    + "</article>";
+}
+function render(){
+  var all = MEMBERS.map(member);
+  var cats = [["전체", all.length], ["진행 중", all.filter(function(m){ return m.left>0; }).length], ["완료", all.filter(function(m){ return m.left===0; }).length]];
+  var chips = document.getElementById("sum-chips");
+  chips.innerHTML = cats.map(function(c){
+    return '<button class="chip" data-sum="'+esc(c[0])+'" aria-pressed="'+(c[0]===sumfilter)+'">'+esc(c[0])+" "+c[1]+"</button>";
+  }).join("");
+  Array.prototype.forEach.call(chips.children, function(b){ b.onclick = function(){ sumfilter = b.dataset.sum; render(); }; });
+  /* 검색은 이름만 본다(센터 등은 화면에 없어서, 그걸로 찾으면 왜 나왔는지 알 수 없다) */
+  var needle = norm(q.value.trim());
+  var rows = all.filter(function(m){
+    if(sumfilter==="진행 중" && m.left===0) return false;
+    if(sumfilter==="완료" && m.left>0) return false;
+    return !needle || norm(m.who).indexOf(needle)>-1;
+  });
+  var nd = 0, np = 0;
+  rows.forEach(function(m){ nd += m.nDone; np += m.nPlan; });
+  document.getElementById("sum-count").textContent = rows.length+"명 · 완료 "+nd+"건 · 리퍼 "+np+"건";
+  document.getElementById("sum-empty").hidden = rows.length>0;
+  document.getElementById("sum-grid").innerHTML = rows.map(memberCard).join("");
+}
+q.addEventListener("input", render);
+render();
+
+/* 제목 메뉴(세 페이지 공통). 제목을 누르면 페이지 목록이 열리고, 바깥을 누르거나
+   Esc 를 누르면 닫힌다. 키보드로 열면 지금 페이지 항목에 초점이 가고,
+   위·아래 화살표로 항목 사이를 옮긴다. 목록 밖으로 Tab 을 넘기면 닫힌다. */
+(function(){
+  var btn = document.getElementById("nav-btn"), menu = document.getElementById("nav-menu");
+  if(!btn || !menu) return;
+  var items = Array.prototype.slice.call(menu.querySelectorAll(".nav-item"));
+  function setOpen(open, focusBtn){
+    btn.setAttribute("aria-expanded", open);
+    menu.hidden = !open;
+    if(!open && focusBtn) btn.focus();
+  }
+  btn.addEventListener("click", function(ev){
+    var open = menu.hidden;
+    setOpen(open);
+    if(open && ev.detail===0){
+      var cur = menu.querySelector('[aria-current="page"]') || items[0];
+      cur.focus();
+    }
+  });
+  document.addEventListener("click", function(ev){
+    if(!menu.hidden && !btn.contains(ev.target) && !menu.contains(ev.target)) setOpen(false);
+  });
+  document.addEventListener("keydown", function(ev){
+    if(menu.hidden) return;
+    if(ev.key==="Escape"){ ev.preventDefault(); setOpen(false, true); return; }
+    if(ev.key!=="ArrowDown" && ev.key!=="ArrowUp") return;
+    var i = items.indexOf(document.activeElement), n = items.length;
+    ev.preventDefault();
+    items[i<0 ? (ev.key==="ArrowDown" ? 0 : n-1) : (i + (ev.key==="ArrowDown" ? 1 : n-1)) % n].focus();
+  });
+  menu.addEventListener("focusout", function(ev){
+    var to = ev.relatedTarget;
+    if(to && to!==btn && !menu.contains(to)) setOpen(false);
+  });
+})();
+
+/* Continuous-corner clip paths (see the --corner tokens in the stylesheet).
+   Safari has no corner-shape yet, so the curve is drawn per element size with
+   clip-path: path(), which iOS Safari has supported since 13. The fill is
+   painted by an ::after layer inset by the hairline width and clipped to
+   the same curve shrunk by that width, over a ::before silhouette in the
+   edge color, so the hairline follows the corner at an even thickness. */
+(function(){
+  if(!window.ResizeObserver || !window.MutationObserver) return;
+  if(window.CSS && CSS.supports && !CSS.supports('clip-path','path("M0 0H2V2H0Z")')) return;
+  var SEL = ".search-wrap,.card,.btn,.exrow,.memo,.upd-card,.visit-card,.visit-note,.upd-note,.nav-menu,.nav-item";
+  /* 검색창이 있는 페이지만 감싼다(ST 현황에는 검색창이 없다) */
+  var search = document.getElementById("q");
+  if(search && !search.parentNode.classList.contains("search-wrap")){
+    var wrap = document.createElement("div");
+    wrap.className = "search-wrap";
+    search.parentNode.insertBefore(wrap, search);
+    wrap.appendChild(search);
+  }
+  function cornerPath(w, h, a){
+    a = Math.min(a, w/2, h/2);
+    var seg = 18, pts = [];
+    function pt(x, y){ pts.push((Math.round(x*10)/10) + " " + (Math.round(y*10)/10)); }
+    function corner(cx, cy, from){
+      for(var i = 1; i <= seg; i++){
+        var t = from + (Math.PI/2) * (i/seg), c = Math.cos(t), s = Math.sin(t);
+        pt(cx + a * Math.pow(Math.abs(c), 0.58) * (c < 0 ? -1 : 1),
+           cy + a * Math.pow(Math.abs(s), 0.58) * (s < 0 ? -1 : 1));
+      }
+    }
+    pt(a, 0); pt(w-a, 0);
+    corner(w-a, a, -Math.PI/2);
+    pt(w, h-a);
+    corner(w-a, h-a, 0);
+    pt(a, h);
+    corner(a, h-a, Math.PI/2);
+    pt(0, a);
+    corner(a, a, Math.PI);
+    return "M" + pts.join("L") + "Z";
+  }
+  function apply(el){
+    var w = el.offsetWidth, h = el.offsetHeight;
+    if(!w || !h) return;
+    var cs = getComputedStyle(el);
+    var a = parseFloat(cs.getPropertyValue("--corner"));
+    if(!a) return;
+    var e = parseFloat(cs.getPropertyValue("--edge-w")) || 1;
+    var key = w + "x" + h + "x" + a + "x" + e;
+    if(el.__cornerKey === key) return;
+    el.__cornerKey = key;
+    el.style.setProperty("--clip", 'path("' + cornerPath(w, h, a) + '")');
+    el.style.setProperty("--clip-in", 'path("' + cornerPath(w - 2*e, h - 2*e, Math.max(a - e, 2)) + '")');
+    el.classList.add("smooth");
+  }
+  var ro = new ResizeObserver(function(entries){
+    entries.forEach(function(e){ apply(e.target); });
+  });
+  function collect(node, fn){
+    if(!node || node.nodeType !== 1) return;
+    if(node.matches && node.matches(SEL)) fn(node);
+    if(node.querySelectorAll) Array.prototype.forEach.call(node.querySelectorAll(SEL), fn);
+  }
+  function observe(node){ collect(node, function(el){ ro.observe(el); }); }
+  observe(document.body);
+  var mo = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      Array.prototype.forEach.call(m.removedNodes, function(n){
+        collect(n, function(el){ ro.unobserve(el); });
+      });
+      Array.prototype.forEach.call(m.addedNodes, observe);
+    });
+  });
+  mo.observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+</body>
+</html>
