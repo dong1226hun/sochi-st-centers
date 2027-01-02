@@ -420,7 +420,7 @@ html{scroll-behavior:auto}
 .st-table tr.bottom>*:last-child{border-bottom-right-radius:12px}
 /* 조별 평균의 "5조" 글자는 순위의 5조 배지와 같은 파랑(사용자 요청) */
 .st-cmp tr.mine .st-cmp-g{color:var(--assign-ink)}
-/* 순위 카드 제목 줄: 왼쪽 "순위", 오른쪽 범위 고르기(전체 · 1조~8조).
+/* 통계 카드 제목 줄: 왼쪽 카드 제목, 오른쪽 범위 고르기(평균 · 조별 평균은 전체 · 1학기 완료 제외, 순위는 전체 · 1조~8조).
    고르기는 제목 메뉴와 같은 모양(글자 + 꺾쇠, 누르면 떠 있는 목록)이고 카드 제목보다 한 단계 작게.
    누르는 높이는 44px 이지만 위아래 -11px 여백으로 제목 줄 높이는 다른 카드와 같다. 목록은 오른쪽 끝에 맞춰 연다. */
 .st-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -751,6 +751,24 @@ function avgOf(list, f){
   return list.length ? s / list.length : 0;
 }
 function dec1(x){ return (Math.round(x * 10) / 10).toFixed(1); }
+/* 평균 글자. 셀 사람이 없으면(조 전원이 1학기 완료라 모두 빠진 경우) 0.0 이 아니라 "–" */
+function avgText(list, f){ return list.length ? dec1(avgOf(list, f)) : "–"; }
+/* 카드 제목 줄 오른쪽의 범위 고르기. 목록 id 는 버튼 id + "-menu" */
+var CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function picker(id, label, options, value){
+  return '<div class="st-pick"><button class="title-btn" id="'+id+'" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="'+id+'-menu" aria-label="'+esc(label+" "+value)+'">'+esc(value)+CHEVRON+"</button>"
+    + '<div class="nav-menu" id="'+id+'-menu" role="menu" hidden>'
+    + options.map(function(o){
+        var on = o===value;
+        return '<button class="nav-item" type="button" role="menuitemradio" aria-checked="'+on+'" data-v="'+esc(o)+'">'+esc(o)+(on ? CHECK : "")+"</button>";
+      }).join("")
+    + "</div></div>";
+}
+/* 평균 · 조별 평균의 범위(사용자 요청). 두 카드가 같은 값을 써서 한쪽에서 고르면 함께 바뀐다. 순위는 그대로 전체를 센다.
+   "1학기 완료"는 우리 조 · 다른 조 모두 완료 건수가 HALF 를 채운 사람 */
+var AVG_SCOPES = ["전체","1학기 완료 제외"], avgScope = AVG_SCOPES[0];
+function inScope(m){ return avgScope===AVG_SCOPES[0] || left(m.done, HALF) > 0; }
 /* 평균 카드: 사람 카드와 같은 줄 세 개(평균을 기준 건수 대비로), 그 아래 "몇 건에 몇 명" 그래프 세 개.
    세로 눈금은 그래프마다 그 그래프의 가장 큰 기둥에 맞춘다(사용자 요청: 고정 눈금 40 은 Sealant+RF 에 맞지 않았다).
    눈금 간격은 1 · 2 · 5 · 10 · 20 · 50 … 중 칸이 세 개 이하가 되는 가장 작은 값. 기준을 넘는 사람은 마지막 칸(기준 건수)에 넣는다.
@@ -762,7 +780,8 @@ function axisStep(top){
     if (s.length) return s[0];
   }
 }
-function avgCard(all){
+function avgCard(everybody){
+  var all = everybody.filter(inScope);
   var hs = STAT_COLS.map(function(c){
     var h = [];
     for (var i = 0; i <= c[2]; i++) h[i] = 0;
@@ -787,10 +806,10 @@ function avgCard(all){
       + '<div class="st-xaxis" style="'+cols+'">'+h.map(function(v, i){ return "<span>"+i+"건</span>"; }).join("")+"</div>"
       + "</div></div>";
   }
-  return '<article class="card"><h3>평균</h3><div class="st-rows">'
+  return '<article class="card"><div class="st-card-head"><h3>평균</h3>'+picker("avg-pick", "평균 범위", AVG_SCOPES, avgScope)+'</div><div class="st-rows">'
     + STAT_COLS.map(function(c){
         var a = avgOf(all, c[1]);
-        return '<span class="st-label">'+esc(c[0])+'</span><span class="st-meter">'+avgBar(a, c[2])+'</span><span class="st-num"><b>'+dec1(a)+"</b>/"+c[2]+"</span>";
+        return '<span class="st-label">'+esc(c[0])+'</span><span class="st-meter">'+avgBar(a, c[2])+'</span><span class="st-num"><b>'+avgText(all, c[1])+"</b>/"+c[2]+"</span>";
       }).join("")
     + '</div><div class="st-charts">'+chart(0)+chart(1)+chart(2)+"</div></article>";
 }
@@ -807,16 +826,16 @@ function groupCard(all){
   all.forEach(function(m){ byWho[m.who] = m; });
   var rows = Object.keys(GROUPS).map(function(g){
     var ms = GROUPS[g].filter(function(w){ return byWho[w]; }).map(function(w){ return byWho[w]; });
-    return {g:g, n:ms.length, v:STAT_COLS.map(function(c){ return avgOf(ms, c[1]); })};
+    return {g:g, n:ms.length, ms:ms.filter(inScope)};
   }).filter(function(r){ return r.n; });
   var mine = rows.map(function(r){ return r.g===OUR_GROUP; });
-  return '<article class="card"><h3>조별 평균</h3><table class="st-table st-cmp"><thead><tr><td></td>'
+  return '<article class="card"><div class="st-card-head"><h3>조별 평균</h3>'+picker("cmp-pick", "조별 평균 범위", AVG_SCOPES, avgScope)+'</div><table class="st-table st-cmp"><thead><tr><td></td>'
     + STAT_COLS.map(function(c){ return '<th scope="col">'+esc(c[0])+"</th>"; }).join("")
     + "</tr></thead><tbody>"
     + rows.map(function(r, k){
         return mineRow(mine, k)+'<th scope="row" class="st-cmp-g">'+esc(r.g)+"</th>"
-          + r.v.map(function(v, i){
-              return '<td><span class="st-cmp-v"><b>'+dec1(v)+"</b>"+avgBar(v, STAT_COLS[i][2])+"</span></td>";
+          + STAT_COLS.map(function(c){
+              return '<td><span class="st-cmp-v"><b>'+avgText(r.ms, c[1])+"</b>"+avgBar(avgOf(r.ms, c[1]), c[2])+"</span></td>";
             }).join("")
           + "</tr>";
       }).join("")
@@ -826,18 +845,7 @@ function groupCard(all){
    오른쪽 위에서 범위(전체 · 1조~8조)를 고르면 그 안에서 다시 순위를 매긴다(사용자 요청).
    검색하면 이름이 맞는 줄만 남기되 순위 숫자는 고른 범위 기준 그대로 */
 var rankGroup = "전체";
-var CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function doneSum(d){ return d.Sealant + d.RF + d["발치"] + d["불소"]; }
-function rankPicker(){
-  return '<div class="st-pick"><button class="title-btn" id="rank-pick" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="rank-menu" aria-label="순위 범위 '+esc(rankGroup)+'">'+esc(rankGroup)+CHEVRON+"</button>"
-    + '<div class="nav-menu" id="rank-menu" role="menu" hidden>'
-    + ["전체"].concat(Object.keys(GROUPS)).map(function(o){
-        var on = o===rankGroup;
-        return '<button class="nav-item" type="button" role="menuitemradio" aria-checked="'+on+'" data-g="'+esc(o)+'">'+esc(o)+(on ? CHECK : "")+"</button>";
-      }).join("")
-    + "</div></div>";
-}
 function rankCard(all, needle){
   var pool = rankGroup==="전체" ? all : all.filter(function(m){ return groupOf(m.who)===rankGroup; });
   pool.forEach(function(m){ m.sum = doneSum(m.done); });
@@ -846,7 +854,7 @@ function rankCard(all, needle){
   var rows = list.filter(function(m){ return !needle || norm(m.who).indexOf(needle)>-1; });
   /* 우리 조 강조는 전체를 볼 때만(우리 조만 고르면 모든 줄이 칠해져서 뜻이 없다) */
   var mine = rows.map(function(m){ return rankGroup==="전체" && groupOf(m.who)===OUR_GROUP; });
-  return '<article class="card"><div class="st-card-head"><h3>순위</h3>'+rankPicker()+"</div>"
+  return '<article class="card"><div class="st-card-head"><h3>순위</h3>'+picker("rank-pick", "순위 범위", ["전체"].concat(Object.keys(GROUPS)), rankGroup)+"</div>"
     + '<table class="st-table st-rank"><thead><tr><th scope="col" class="st-l">순위</th><th scope="col" class="st-l">이름</th>'
     + STAT_COLS.map(function(c){ return '<th scope="col">'+esc(c[3])+"</th>"; }).join("")
     + '<th scope="col">합계</th></tr></thead><tbody>'
@@ -867,36 +875,40 @@ function renderStats(){
     '<div class="st-stats-col">'+avgCard(all)+groupCard(all)+"</div>"
     + '<div class="st-stats-col">'+rankCard(all, needle)+"</div>";
 }
-/* 순위 범위 메뉴. 통계 화면은 다시 그릴 때마다 통째로 바뀌므로 이벤트는 바깥(#stats-view · document)에 한 번만 건다.
+/* 범위 고르기 메뉴(평균 · 조별 평균 · 순위). 한 번에 하나만 열린다. 통계 화면은 다시 그릴 때마다 통째로 바뀌므로 이벤트는 바깥(#stats-view · document)에 한 번만 건다.
    동작은 제목 메뉴와 같다: 바깥을 누르거나 Esc 면 닫히고, 키보드로 열면 지금 범위에 초점, 위·아래 화살표로 옮긴다. */
 (function(){
   var box = document.getElementById("stats-view");
-  function btn(){ return document.getElementById("rank-pick"); }
-  function menu(){ return document.getElementById("rank-menu"); }
-  function setOpen(open, focusBtn){
-    var b = btn(), m = menu();
-    if(!b || !m) return;
-    b.setAttribute("aria-expanded", open);
+  function menu(){ return box.querySelector(".st-pick .nav-menu:not([hidden])"); }   // 열려 있는 목록(없으면 null)
+  function btnOf(m){ return m.parentNode.querySelector(".title-btn"); }
+  function setOpen(m, open, focusBtn){
+    btnOf(m).setAttribute("aria-expanded", open);
     m.hidden = !open;
-    if(!open && focusBtn) b.focus();
+    if(!open && focusBtn) btnOf(m).focus();
   }
   box.addEventListener("click", function(ev){
-    var item = ev.target.closest("#rank-menu .nav-item");
-    if(item){ rankGroup = item.dataset.g; render(); btn().focus(); return; }
-    if(ev.target.closest("#rank-pick")){
-      var open = menu().hidden;
-      setOpen(open);
-      if(open && ev.detail===0) menu().querySelector('[aria-checked="true"]').focus();
+    var pick = ev.target.closest(".st-pick"), item = ev.target.closest(".st-pick .nav-item");
+    if(!pick) return;
+    if(item){
+      var id = btnOf(item.parentNode).id;
+      if(id==="rank-pick") rankGroup = item.dataset.v; else avgScope = item.dataset.v;
+      render(); document.getElementById(id).focus(); return;
+    }
+    if(ev.target.closest(".title-btn")){
+      var m = pick.querySelector(".nav-menu"), open = m.hidden, other = menu();
+      if(other && other!==m) setOpen(other, false);
+      setOpen(m, open);
+      if(open && ev.detail===0) m.querySelector('[aria-checked="true"]').focus();
     }
   });
   document.addEventListener("click", function(ev){
     var m = menu();
-    if(m && !m.hidden && !ev.target.closest(".st-pick")) setOpen(false);
+    if(m && !ev.target.closest(".st-pick")) setOpen(m, false);
   });
   document.addEventListener("keydown", function(ev){
     var m = menu();
-    if(!m || m.hidden) return;
-    if(ev.key==="Escape"){ ev.preventDefault(); setOpen(false, true); return; }
+    if(!m) return;
+    if(ev.key==="Escape"){ ev.preventDefault(); setOpen(m, false, true); return; }
     if(ev.key!=="ArrowDown" && ev.key!=="ArrowUp") return;
     var items = Array.prototype.slice.call(m.querySelectorAll(".nav-item")), i = items.indexOf(document.activeElement), n = items.length;
     ev.preventDefault();
@@ -904,7 +916,7 @@ function renderStats(){
   });
   box.addEventListener("focusout", function(ev){
     var m = menu(), to = ev.relatedTarget;
-    if(m && !m.hidden && to && !to.closest(".st-pick")) setOpen(false);
+    if(m && to && !m.parentNode.contains(to)) setOpen(m, false);
   });
 })();
 
